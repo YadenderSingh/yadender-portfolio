@@ -35,6 +35,12 @@ const modalTitle = document.getElementById("modal-title");
 const modalBody = document.getElementById("modal-body");
 
 let sceneApi = null;
+function zoomToCRT() {
+  if (sceneApi && typeof sceneApi.zoomToScreen === "function") sceneApi.zoomToScreen();
+}
+function zoomOutCRT() {
+  if (sceneApi && typeof sceneApi.zoomOut === "function") sceneApi.zoomOut();
+}
 let fallbackRaf = null;
 
 function showToast(message, kind = "info") {
@@ -122,6 +128,7 @@ CHANNELS.forEach((ch, idx) => {
   btn.textContent = ch.label;
   btn.addEventListener("click", () => {
     crtScreen.setChannel(ch.id);
+    zoomToCRT();
     if (sceneApi) sceneApi.triggerDialSpin();
   });
   channelButtonsEl.appendChild(btn);
@@ -144,6 +151,7 @@ function switchLabTab(labId) {
     panel.classList.toggle("hidden", id !== labId);
   });
   crtScreen.setChannel(labId);
+    zoomToCRT();
 }
 
 function renderLabControlsOnce() {
@@ -438,8 +446,9 @@ document.getElementById("btn-power").addEventListener("click", () => {
 document.getElementById("btn-lab-drawer").addEventListener("click", () => toggleLabDrawer());
 document.getElementById("close-lab-drawer").addEventListener("click", () => toggleLabDrawer(false));
 document.getElementById("btn-reset-cam").addEventListener("click", () => {
-  if (sceneApi) sceneApi.resetCamera();
-  showToast("Camera centered on CRT monitor");
+  if (sceneApi && typeof sceneApi.zoomOut === "function") sceneApi.zoomOut();
+  else if (sceneApi) sceneApi.resetCamera();
+  showToast("Camera reset to hill overview");
 });
 document.getElementById("modal-close").addEventListener("click", closeModal);
 modalBackdrop.addEventListener("click", (e) => {
@@ -458,6 +467,7 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     closeModal();
     toggleLabDrawer(false);
+    zoomOutCRT();
     return;
   }
   const num = Number(e.key);
