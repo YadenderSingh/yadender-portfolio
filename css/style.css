@@ -1613,3 +1613,21 @@ body {
     min-width: 0 !important;
   }
 }
+
+
+/* Hide removed landing elements */
+.welcome-proof-chips,
+.welcome-hint {
+  display: none !important;
+}
+
+/* Balanced spacing after removing chips + hint */
+.welcome-subtitle {
+  margin-bottom: 24px !important;
+}
+.welcome-name-group {
+  margin-bottom: 22px !important;
+}
+.welcome-actions {
+  gap: 0 !important;
+}
