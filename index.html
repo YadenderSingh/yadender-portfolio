@@ -219,3 +219,41 @@
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
+
+<script>
+  (function () {
+    const overlay = document.querySelector('.welcome-overlay');
+    const enterBtn = document.getElementById('btn-enter-portfolio');
+    const nameInput =
+      document.querySelector('input.welcome-name-input') ||
+      document.querySelector('.welcome-name-input input') ||
+      document.querySelector('.welcome-name-input');
+
+    try {
+      const saved = sessionStorage.getItem('visitorName');
+      if (saved && nameInput && 'value' in nameInput) nameInput.value = saved;
+    } catch (e) {}
+
+    function enterPortfolio() {
+      if (!overlay) return;
+      if (nameInput && nameInput.value && nameInput.value.trim()) {
+        try { sessionStorage.setItem('visitorName', nameInput.value.trim()); } catch (e) {}
+      }
+      overlay.classList.add('fade-out');
+      overlay.style.pointerEvents = 'none';
+      setTimeout(function () {
+        overlay.style.display = 'none';
+      }, 450);
+    }
+
+    if (enterBtn) enterBtn.addEventListener('click', enterPortfolio);
+    if (nameInput) {
+      nameInput.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          enterPortfolio();
+        }
+      });
+    }
+  })();
+</script>
