@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Yadender Singh — Software Engineer interactive 3D CRT portfolio featuring Java, Python, SQL, Linux, RBAC, NLP, and Machine Learning labs." />
+  <title>Yadender Singh — Software Engineer · 3D Portfolio</title>
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <!-- Personalized Glassmorphic Welcome Overlay (shown on first visit per session) -->
+  <div id="welcome-overlay" class="welcome-overlay" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-card">
+      <div class="welcome-status">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>OPEN TO SOFTWARE ENGINEERING ROLES</span>
+      </div>
+
+      <p id="welcome-greeting" class="welcome-greeting">Hello, Engineer!</p>
+      <h2 id="welcome-title" class="welcome-title">Welcome to Yadender Singh's Portfolio</h2>
+      <p class="welcome-subtitle">
+        Software Engineer · Java · Python · SQL · Linux · NLP · ML
+      </p>
+
+      <div class="welcome-proof-chips" aria-label="Highlights">
+        <span class="proof-chip">B.E. CSE 2025</span>
+        <span class="proof-chip">90% NLP Accuracy</span>
+        <span class="proof-chip">300+ RBAC Records</span>
+        <span class="proof-chip">IJSRET Published</span>
+        <span class="proof-chip">Top 10 Finalist</span>
+      </div>
+
+      <div class="welcome-name-group">
+        <label for="welcome-name-input" class="welcome-name-label">Personalize your visit</label>
+        <input
+          type="text"
+          id="welcome-name-input"
+          class="welcome-name-input"
+          placeholder="Enter your name (optional)"
+          maxlength="40"
+          autocomplete="given-name"
+        />
+      </div>
+
+      <div class="welcome-actions">
+        <button type="button" id="btn-enter-portfolio" class="welcome-enter-btn">
+          Enter Portfolio →
+        </button>
+        <a href="./Yadender_Singh_CV.pdf" target="_blank" rel="noopener noreferrer" class="welcome-sec-btn">Open CV</a>
+        <a href="./Yadender_Singh_CV.pdf" download="Yadender_Singh_CV.pdf" class="welcome-sec-btn">Download CV</a>
+        <a href="https://github.com/YadenderSingh" target="_blank" rel="noopener noreferrer" class="welcome-sec-btn">GitHub ↗</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main 3D WebGL Stage -->
+  <div id="scene-container" class="scene-container" aria-label="Interactive 3D portfolio scene"></div>
+
+  <!-- Rich 2D Fallback Stage (shown cleanly if WebGL is unavailable) -->
+  <div id="fallback-stage" class="fallback-stage hidden" aria-label="Interactive 2D CRT portfolio fallback">
+    <div class="fallback-banner" role="status">
+      <div class="fallback-banner-title">WebGL Disabled — Running Interactive 2D Studio Mode</div>
+      <div class="fallback-banner-text">
+        To view the full 3D hill, grass &amp; critters: enable Chrome hardware acceleration
+        (<code>chrome://settings/system</code> → <strong>Use graphics acceleration when available</strong>)
+        or launch with <code>--enable-unsafe-swiftshader</code>. Everything below works live!
+      </div>
+      <button type="button" id="fallback-dismiss" class="fallback-dismiss" aria-label="Dismiss WebGL notice">Got it</button>
+    </div>
+
+    <div class="fallback-clouds" aria-hidden="true">
+      <span class="fb-cloud c1"></span>
+      <span class="fb-cloud c2"></span>
+      <span class="fb-cloud c3"></span>
+    </div>
+
+    <div class="fallback-tv-rig">
+      <div class="fb-sticky fb-sticky-green">KEEP BUILDING<br />SHIP CLEAN CODE<br />:)</div>
+      <div class="fb-sticky fb-sticky-yellow">DEBUG + LEARN<br />SYSTEMS + AI<br />:)</div>
+      <div class="fb-monitor">
+        <div class="fb-bezel">
+          <canvas id="fallback-crt-canvas" width="1024" height="768"></canvas>
+        </div>
+        <div class="fb-side-controls">
+          <button type="button" id="fb-power-btn" class="fb-red-btn" title="Power ON / OFF" aria-label="CRT Power toggle"></button>
+          <button type="button" id="fb-dial-btn" class="fb-yellow-dial" title="Next Channel" aria-label="Cycle CRT channel"></button>
+        </div>
+      </div>
+      <div class="fb-base">
+        <span class="fb-badge">SHIP CLEAN CODE</span>
+        <div class="fb-slot"></div>
+        <span class="fb-led"></span>
+      </div>
+      <div class="fb-stool"></div>
+      <div class="fb-critter-row">
+        <button type="button" class="fb-critter-chip" data-critter="bird">🐦 Bird Tip</button>
+        <button type="button" class="fb-critter-chip" data-critter="cat">🐱 Wake Cat</button>
+        <button type="button" class="fb-critter-chip" data-critter="dog">🐶 Fetch Badge</button>
+      </div>
+    </div>
+    <div class="fallback-hill" aria-hidden="true"></div>
+  </div>
+
+  <!-- Giant Subtle Translucent Background Typography (used behind 2D fallback CRT) -->
+  <div id="bg-type-layer" class="bg-type-layer fallback-only hidden" aria-hidden="true">
+    <span class="bg-word bg-word-left">SOFTWARE</span>
+    <span class="bg-word bg-word-right">ENGINEER</span>
+  </div>
+
+  <!-- Minimal Technical Viewfinder Frame Overlay -->
+  <svg class="viewfinder-overlay" viewBox="0 0 1440 900" preserveAspectRatio="none" aria-hidden="true">
+    <rect x="34" y="118" width="1372" height="768" fill="none" stroke="rgba(255,255,255,0.34)" stroke-width="1.2" />
+    <circle cx="34" cy="118" r="4.5" fill="rgba(255,255,255,0.88)" />
+    <circle cx="1406" cy="118" r="4.5" fill="rgba(255,255,255,0.88)" />
+    <path d="M 34 806 A 686 686 0 0 1 1406 806" fill="none" stroke="rgba(255,255,255,0.28)" stroke-width="1.15" />
+    <polyline points="370,540 370,224 1065,224" fill="none" stroke="rgba(255,255,255,0.25)" stroke-width="1" />
+  </svg>
+
+  <!-- Primary Non-Intrusive HUD -->
+  <header class="hud-top">
+    <div class="hud-identity">
+      <h1 class="brand-name">YADENDER SINGH</h1>
+      <p class="brand-role">Software Engineer · Java · Python · SQL · Linux · NLP · ML</p>
+      <div class="proof-chips" id="proof-chips" aria-label="Key highlights"></div>
+    </div>
+
+    <div class="hud-top-right">
+      <div class="availability-pill" role="status">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span>OPEN TO SOFTWARE ENGINEERING ROLES</span>
+      </div>
+
+      <div class="quick-actions" aria-label="Quick contact and resume links">
+        <a href="./Yadender_Singh_CV.pdf" target="_blank" rel="noopener noreferrer" class="qa-chip">Open CV</a>
+        <a href="./Yadender_Singh_CV.pdf" download="Yadender_Singh_CV.pdf" class="qa-chip">Download CV</a>
+        <button type="button" id="btn-copy-email" class="qa-chip">Copy Email</button>
+        <a href="https://github.com/YadenderSingh" target="_blank" rel="noopener noreferrer" class="qa-chip">GitHub</a>
+        <a href="https://www.linkedin.com/in/" target="_blank" rel="noopener noreferrer" class="qa-chip">LinkedIn</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Subtle Floating Pointer Label for 3D Hotspots -->
+  <div id="hover-tooltip" class="hover-tooltip hidden" role="tooltip"></div>
+
+  <!-- Zoom Out / Back to Hill Button (shown while zoomed into CRT screen) -->
+  <button type="button" id="btn-zoom-out" class="zoom-out-btn hidden" aria-label="Zoom out back to hill view">
+    ← Zoom Out / Back to Hill <span class="zoom-kbd">Esc</span>
+  </button>
+
+  <!-- Toast Notifications (Critter tips, Copy Email, Channel changes) -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Single Clean Dark Glass Bottom Dock -->
+  <div class="hud-bottom">
+    <div class="crt-remote-bar" role="toolbar" aria-label="CRT channel and interactive controls">
+      <div id="channel-buttons" class="channel-buttons"></div>
+      <div class="remote-divider" aria-hidden="true"></div>
+      <button type="button" id="btn-power" class="remote-util-btn" title="Toggle CRT Power (P)">⏻</button>
+      <button type="button" id="btn-lab-drawer" class="remote-util-btn remote-lab-btn" title="Open interactive terminal controls (L)">
+        <span>⌨ LABS</span>
+      </button>
+      <button type="button" id="btn-zoom-toggle" class="remote-util-btn" title="Zoom to TV / Overview (Z)">🔍 TV</button>
+      <button type="button" id="btn-reset-cam" class="remote-util-btn" title="Reset camera view (R)">↺</button>
+    </div>
+  </div>
+
+  <!-- Collapsible Interactive Lab Input Drawer (RBAC / NLP Typing / RecSys Tags) -->
+  <aside id="lab-drawer" class="lab-drawer hidden" aria-label="Interactive CRT terminal controls">
+    <div class="lab-drawer-head">
+      <div>
+        <span class="lab-eyebrow">LIVE CRT TERMINAL CONTROLS</span>
+        <h2 class="lab-title">RBAC · NLP · RecSys Workbench</h2>
+      </div>
+      <button type="button" id="close-lab-drawer" class="drawer-close" aria-label="Close lab drawer">✕</button>
+    </div>
+
+    <div class="lab-tabs" role="tablist">
+      <button type="button" class="lab-tab active" data-lab="nlp">NLP Query</button>
+      <button type="button" class="lab-tab" data-lab="rbac">RBAC Role</button>
+      <button type="button" class="lab-tab" data-lab="recsys">RecSys Tags</button>
+    </div>
+
+    <div class="lab-panel" id="lab-panel-nlp">
+      <form id="nlp-form" class="nlp-form">
+        <input type="text" id="nlp-input" class="nlp-input" placeholder="Ask about skills, projects, Medro, awards..." autocomplete="off" />
+        <button type="submit" class="btn-primary">Run</button>
+      </form>
+      <div id="nlp-sample-chips" class="chip-wrap"></div>
+      <div id="nlp-output-card" class="lab-output-card"></div>
+    </div>
+
+    <div class="lab-panel hidden" id="lab-panel-rbac">
+      <div id="rbac-role-buttons" class="chip-wrap"></div>
+      <div id="rbac-output-list" class="rbac-output-list"></div>
+    </div>
+
+    <div class="lab-panel hidden" id="lab-panel-recsys">
+      <p class="lab-hint">Toggle tags below to recompute live cosine similarity rankings on the CRT screen:</p>
+      <div id="recsys-tag-chips" class="chip-wrap"></div>
+      <div id="recsys-output-list" class="recsys-output-list"></div>
+    </div>
+  </aside>
+
+  <!-- Deep Case Study / Resume Modal Drawer -->
+  <div id="modal-backdrop" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <span id="modal-eyebrow" class="modal-eyebrow">SECTION</span>
+          <h2 id="modal-title" class="modal-title">Title</h2>
+        </div>
+        <button type="button" id="modal-close" class="drawer-close" aria-label="Close modal">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>

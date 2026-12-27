@@ -1,0 +1,671 @@
+// Procedural Stylized Critters & Interactive Props (Birds, Cat, Dog, Skill Cubes, Retro Props)
+import { BIRD_TIPS, CAT_TIPS, DOG_BADGES } from "./data.js";
+
+function makeLabelTexture(text, bg, fg, accent = "#ffffff") {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 256;
+  const ctx = c.getContext("2d");
+
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 256, 256);
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 14;
+  ctx.strokeRect(18, 18, 220, 220);
+
+  ctx.fillStyle = fg;
+  ctx.font = "bold 76px 'SFMono-Regular', Menlo, Consolas, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(text, 128, 134);
+
+  return c;
+}
+
+function makeBookCoverTexture(title, bg, stripe) {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 64;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, 256, 64);
+  ctx.fillStyle = stripe;
+  ctx.fillRect(0, 0, 28, 64);
+  ctx.fillRect(228, 0, 28, 64);
+  ctx.fillStyle = "#fffdf5";
+  ctx.font = "bold 28px 'SFMono-Regular', Menlo, Consolas, monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(title, 128, 34);
+  return c;
+}
+
+function makeCassetteTexture() {
+  const c = document.createElement("canvas");
+  c.width = 256;
+  c.height = 160;
+  const ctx = c.getContext("2d");
+  ctx.fillStyle = "#263242";
+  ctx.fillRect(0, 0, 256, 160);
+  ctx.fillStyle = "#f8d958";
+  ctx.fillRect(16, 18, 224, 96);
+  ctx.fillStyle = "#c93836";
+  ctx.fillRect(16, 86, 224, 28);
+  ctx.fillStyle = "#173454";
+  ctx.font = "bold 24px 'SFMono-Regular', Menlo, Consolas, monospace";
+  ctx.textAlign = "center";
+  ctx.fillText("NLP · 90%", 128, 46);
+  // Dual spools
+  ctx.fillStyle = "#18212c";
+  ctx.beginPath();
+  ctx.arc(84, 72, 16, 0, Math.PI * 2);
+  ctx.arc(172, 72, 16, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = "#e5eef7";
+  ctx.beginPath();
+  ctx.arc(84, 72, 7, 0, Math.PI * 2);
+  ctx.arc(172, 72, 7, 0, Math.PI * 2);
+  ctx.fill();
+  return c;
+}
+
+export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSelectChannel }) {
+  const group = new THREE.Group();
+  const interactables = [];
+  const animatedBirds = [];
+  const sparkPool = [];
+  const cubeItems = [];
+
+  let birdTipIdx = 0;
+  let catTipIdx = 0;
+  let dogBadgeIdx = 0;
+
+  function registerInteractive(rootObj, meta) {
+    rootObj.traverse((child) => {
+      if (child.isMesh) {
+        child.userData.interactive = meta;
+        interactables.push(child);
+      }
+    });
+  }
+
+  // Tiny cheerful particle burst when clicking critters/orb
+  const sparkGeo = new THREE.OctahedronGeometry(0.055, 0);
+  function spawnSparks(worldPos, colorHex = 0xf8d958, count = 8) {
+    for (let i = 0; i < count; i++) {
+      const mat = new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 1 });
+      const mesh = new THREE.Mesh(sparkGeo, mat);
+      mesh.position.copy(worldPos);
+      const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+      const speed = 1.1 + Math.random() * 1.1;
+      const vel = new THREE.Vector3(Math.cos(angle) * speed, 1.4 + Math.random() * 1.2, Math.sin(angle) * speed);
+      group.add(mesh);
+      sparkPool.push({ mesh, vel, life: 0, maxLife: 0.75 + Math.random() * 0.3 });
+    }
+  }
+
+  // Helper to build a cute stylized low-poly bird
+  function createBird(bodyColor, bellyColor, wingColor, scale = 1) {
+    const bird = new THREE.Group();
+    const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.65 });
+    const bellyMat = new THREE.MeshStandardMaterial({ color: bellyColor, roughness: 0.75 });
+    const wingMat = new THREE.MeshStandardMaterial({ color: wingColor, roughness: 0.6 });
+    const beakMat = new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.5 });
+    const eyeMat = new THREE.MeshStandardMaterial({ color: 0x161b22, roughness: 0.25 });
+    const legMat = new THREE.MeshStandardMaterial({ color: 0xc2712c, roughness: 0.7 });
+
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), bodyMat);
+    body.scale.set(0.95, 0.9, 1.22);
+    body.castShadow = true;
+    bird.add(body);
+
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.13, 10, 8), bellyMat);
+    belly.position.set(0, -0.04, 0.05);
+    belly.scale.set(0.85, 0.78, 1.0);
+    bird.add(belly);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 12, 10), bodyMat);
+    head.position.set(0, 0.13, 0.12);
+    head.castShadow = true;
+    bird.add(head);
+
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.036, 0.09, 6), beakMat);
+    beak.rotation.x = Math.PI * 0.52;
+    beak.position.set(0, 0.12, 0.255);
+    bird.add(beak);
+
+    const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), eyeMat);
+    eyeL.position.set(-0.055, 0.16, 0.2);
+    const eyeR = eyeL.clone();
+    eyeR.position.x = 0.055;
+    bird.add(eyeL, eyeR);
+
+    // Wings with pivot groups for flapping
+    const wingLPivot = new THREE.Group();
+    wingLPivot.position.set(-0.13, 0.04, 0);
+    const wingL = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 0.18), wingMat);
+    wingL.position.set(-0.08, 0, -0.02);
+    wingLPivot.add(wingL);
+    bird.add(wingLPivot);
+
+    const wingRPivot = new THREE.Group();
+    wingRPivot.position.set(0.13, 0.04, 0);
+    const wingR = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.035, 0.18), wingMat);
+    wingR.position.set(0.08, 0, -0.02);
+    wingRPivot.add(wingR);
+    bird.add(wingRPivot);
+
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.035, 0.16), wingMat);
+    tail.position.set(0, 0.02, -0.22);
+    tail.rotation.x = 0.28;
+    bird.add(tail);
+
+    const legL = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.1, 5), legMat);
+    legL.position.set(-0.05, -0.17, 0.01);
+    const legR = legL.clone();
+    legR.position.x = 0.05;
+    bird.add(legL, legR);
+
+    bird.scale.setScalar(scale);
+    return { bird, head, wingLPivot, wingRPivot };
+  }
+
+  // 1a. Perched bird right on top-right corner of the CRT monitor bezel!
+  const perched = createBird(0x52a4e8, 0xfff8e6, 0x2f6cb0, 0.96);
+  perched.bird.position.set(0.82, 2.13, 0.34);
+  perched.bird.rotation.y = -0.35;
+  crtGroup.add(perched.bird);
+
+  const perchedState = {
+    ...perched,
+    mode: "perch",
+    baseY: 2.13,
+    phase: 0.4,
+    chirpTimer: 0
+  };
+  animatedBirds.push(perchedState);
+  registerInteractive(perched.bird, {
+    type: "bird",
+    label: "Chirp! Click for engineering tip",
+    onClick: () => {
+      perchedState.chirpTimer = 1.0;
+      const wp = new THREE.Vector3();
+      perched.bird.getWorldPosition(wp);
+      wp.y += 0.2;
+      spawnSparks(wp, 0xc9f05e, 9);
+      const tip = BIRD_TIPS[birdTipIdx % BIRD_TIPS.length];
+      birdTipIdx += 1;
+      onToast(tip, "bird");
+    }
+  });
+
+  // 1b. Two ground birds hopping & pecking near the wooden stool legs (safely above bottom dock)
+  const groundConfigs = [
+    { x: -1.66, z: 0.72, body: 0xf7b742, belly: 0xfff9e6, wing: 0xd9822b, rot: 0.72, scale: 0.94 },
+    { x: 1.56, z: 0.68, body: 0x74b9ed, belly: 0xf3f9ff, wing: 0x3b78b8, rot: -0.95, scale: 0.88 }
+  ];
+  groundConfigs.forEach((cfg, idx) => {
+    const b = createBird(cfg.body, cfg.belly, cfg.wing, cfg.scale);
+    const groundY = getHillY(cfg.x, cfg.z) + 0.19;
+    b.bird.position.set(cfg.x, groundY, cfg.z);
+    b.bird.rotation.y = cfg.rot;
+    group.add(b.bird);
+    const state = {
+      ...b,
+      mode: "ground",
+      baseX: cfg.x,
+      baseY: groundY,
+      baseZ: cfg.z,
+      baseRot: cfg.rot,
+      phase: idx * 2.1,
+      chirpTimer: 0
+    };
+    animatedBirds.push(state);
+    registerInteractive(b.bird, {
+      type: "bird",
+      label: "Hoppy bird · click for a tip!",
+      onClick: () => {
+        state.chirpTimer = 0.95;
+        const wp = b.bird.position.clone().add(new THREE.Vector3(0, 0.25, 0));
+        spawnSparks(wp, 0xf8d958, 8);
+        const tip = BIRD_TIPS[birdTipIdx % BIRD_TIPS.length];
+        birdTipIdx += 1;
+        onToast(tip, "bird");
+      }
+    });
+  });
+
+  // 1c. Two sky birds gliding inside safe sky bounds (never clipping top header/edges)
+  const skyConfigs = [
+    { rx: 4.1, rz: 2.1, cy: 2.95, cz: -3.2, speed: 0.36, offset: 0.4, body: 0xffffff, wing: 0xdceeff, scale: 1.05 },
+    { rx: 4.7, rz: 1.9, cy: 2.55, cz: -4.1, speed: -0.29, offset: 2.9, body: 0xfff5e0, wing: 0xe2e8f0, scale: 0.96 }
+  ];
+  skyConfigs.forEach((cfg) => {
+    const b = createBird(cfg.body, 0xffffff, cfg.wing, cfg.scale);
+    group.add(b.bird);
+    const state = {
+      ...b,
+      mode: "sky",
+      ...cfg,
+      phase: cfg.offset,
+      chirpTimer: 0
+    };
+    animatedBirds.push(state);
+    registerInteractive(b.bird, {
+      type: "bird",
+      label: "Sky glider · click for a tip!",
+      onClick: () => {
+        state.chirpTimer = 0.8;
+        spawnSparks(b.bird.position.clone(), 0xffffff, 7);
+        const tip = BIRD_TIPS[birdTipIdx % BIRD_TIPS.length];
+        birdTipIdx += 1;
+        onToast(tip, "bird");
+      }
+    });
+  });
+
+  // 2. Stylized curled sleeping Cat beside the front-left stool leg
+  const catGroup = new THREE.Group();
+  const catFur = new THREE.MeshStandardMaterial({ color: 0xe88b45, roughness: 0.78 });
+  const catCream = new THREE.MeshStandardMaterial({ color: 0xfff4df, roughness: 0.8 });
+  const catDark = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.3 });
+
+  const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), catFur);
+  catBody.scale.set(1.25, 0.72, 1.0);
+  catBody.position.set(0, 0.16, 0);
+  catBody.castShadow = true;
+  catGroup.add(catBody);
+
+  const catBelly = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), catCream);
+  catBelly.position.set(0.06, 0.12, 0.16);
+  catBelly.scale.set(1.0, 0.65, 0.7);
+  catGroup.add(catBelly);
+
+  const catHeadPivot = new THREE.Group();
+  catHeadPivot.position.set(0.22, 0.24, 0.14);
+  const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.165, 14, 12), catFur);
+  catHead.castShadow = true;
+  catHeadPivot.add(catHead);
+
+  const catMuzzle = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), catCream);
+  catMuzzle.position.set(0.06, -0.04, 0.13);
+  catMuzzle.scale.set(1.1, 0.75, 0.8);
+  catHeadPivot.add(catMuzzle);
+
+  const catEarGeo = new THREE.ConeGeometry(0.055, 0.12, 4);
+  const catEarL = new THREE.Mesh(catEarGeo, catFur);
+  catEarL.position.set(-0.08, 0.15, 0.02);
+  catEarL.rotation.z = 0.26;
+  const catEarR = new THREE.Mesh(catEarGeo, catFur);
+  catEarR.position.set(0.08, 0.15, 0.02);
+  catEarR.rotation.z = -0.26;
+  catHeadPivot.add(catEarL, catEarR);
+
+  const catEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), catDark);
+  catEyeL.position.set(-0.055, 0.03, 0.145);
+  const catEyeR = catEyeL.clone();
+  catEyeR.position.x = 0.065;
+  catHeadPivot.add(catEyeL, catEyeR);
+  catGroup.add(catHeadPivot);
+
+  const catTailPivot = new THREE.Group();
+  catTailPivot.position.set(-0.3, 0.14, -0.02);
+  const catTail = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.042, 8, 16, Math.PI * 1.15), catFur);
+  catTail.rotation.x = Math.PI * 0.48;
+  catTail.rotation.z = Math.PI * 0.65;
+  catTail.position.set(0.06, 0.02, 0.14);
+  catTailPivot.add(catTail);
+  catGroup.add(catTailPivot);
+
+  const catX = -1.32;
+  const catZ = 1.12;
+  const catY = getHillY(catX, catZ);
+  catGroup.position.set(catX, catY, catZ);
+  catGroup.rotation.y = 0.56;
+  group.add(catGroup);
+
+  const catState = { wakeTimer: 0, hover: false };
+  registerInteractive(catGroup, {
+    type: "cat",
+    label: "Sleeping cat · click to wake up!",
+    onHover: (isOver) => {
+      catState.hover = isOver;
+    },
+    onClick: () => {
+      catState.wakeTimer = 3.2;
+      spawnSparks(catGroup.position.clone().add(new THREE.Vector3(0.15, 0.46, 0.1)), 0xf8d958, 9);
+      const tip = CAT_TIPS[catTipIdx % CAT_TIPS.length];
+      catTipIdx += 1;
+      onToast(tip, "cat");
+    }
+  });
+
+  // 3. Friendly low-poly golden Dog near front-right slope + glowing Project Orb!
+  const dogGroup = new THREE.Group();
+  const dogFur = new THREE.MeshStandardMaterial({ color: 0xe3b365, roughness: 0.72 });
+  const dogCream = new THREE.MeshStandardMaterial({ color: 0xfff3db, roughness: 0.8 });
+  const dogCollar = new THREE.MeshStandardMaterial({ color: 0xd94442, roughness: 0.45 });
+  const dogDark = new THREE.MeshStandardMaterial({ color: 0x1e2126, roughness: 0.25 });
+
+  const dogTorso = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.28, 0.5), dogFur);
+  dogTorso.position.set(0, 0.3, 0);
+  dogTorso.castShadow = true;
+  dogGroup.add(dogTorso);
+
+  const dogChest = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.18), dogCream);
+  dogChest.position.set(0, 0.27, 0.18);
+  dogGroup.add(dogChest);
+
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.028, 8, 16), dogCollar);
+  collar.position.set(0, 0.4, 0.17);
+  collar.rotation.x = Math.PI * 0.42;
+  dogGroup.add(collar);
+
+  const dogHead = new THREE.Group();
+  dogHead.position.set(0, 0.51, 0.24);
+  const skull = new THREE.Mesh(new THREE.BoxGeometry(0.25, 0.22, 0.24), dogFur);
+  skull.castShadow = true;
+  dogHead.add(skull);
+
+  const snout = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.1, 0.14), dogCream);
+  snout.position.set(0, -0.04, 0.15);
+  dogHead.add(snout);
+
+  const nose = new THREE.Mesh(new THREE.SphereGeometry(0.032, 8, 8), dogDark);
+  nose.position.set(0, -0.01, 0.225);
+  dogHead.add(nose);
+
+  const dEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), dogDark);
+  dEyeL.position.set(-0.075, 0.04, 0.12);
+  const dEyeR = dEyeL.clone();
+  dEyeR.position.x = 0.075;
+  dogHead.add(dEyeL, dEyeR);
+
+  const dEarL = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.16, 0.1), dogFur);
+  dEarL.position.set(-0.14, 0.02, 0.01);
+  dEarL.rotation.z = 0.35;
+  const dEarR = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.16, 0.1), dogFur);
+  dEarR.position.set(0.14, 0.02, 0.01);
+  dEarR.rotation.z = -0.35;
+  dogHead.add(dEarL, dEarR);
+  dogGroup.add(dogHead);
+
+  const dogLegGeo = new THREE.BoxGeometry(0.085, 0.2, 0.085);
+  [
+    [-0.1, 0.1, 0.17],
+    [0.1, 0.1, 0.17],
+    [-0.1, 0.1, -0.17],
+    [0.1, 0.1, -0.17]
+  ].forEach(([lx, ly, lz]) => {
+    const leg = new THREE.Mesh(dogLegGeo, dogCream);
+    leg.position.set(lx, ly, lz);
+    leg.castShadow = true;
+    dogGroup.add(leg);
+  });
+
+  const dogTailPivot = new THREE.Group();
+  dogTailPivot.position.set(0, 0.38, -0.25);
+  const dogTail = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.065, 0.22), dogFur);
+  dogTail.position.set(0, 0.06, -0.1);
+  dogTail.rotation.x = 0.58;
+  dogTailPivot.add(dogTail);
+  dogGroup.add(dogTailPivot);
+
+  const dogX = 1.44;
+  const dogZ = 1.08;
+  const dogY = getHillY(dogX, dogZ);
+  dogGroup.position.set(dogX, dogY, dogZ);
+  dogGroup.rotation.y = -0.52;
+  group.add(dogGroup);
+
+  // Glowing Project Orb beside the dog (safely above bottom dock)
+  const orbX = 2.02;
+  const orbZ = 1.18;
+  const orbBaseY = getHillY(orbX, orbZ) + 0.16;
+  const orbMat = new THREE.MeshStandardMaterial({
+    color: 0x5be3ff,
+    emissive: 0x1ea7e8,
+    emissiveIntensity: 0.9,
+    roughness: 0.15,
+    metalness: 0.1,
+    transparent: true,
+    opacity: 0.92
+  });
+  const orb = new THREE.Mesh(new THREE.IcosahedronGeometry(0.13, 1), orbMat);
+  orb.position.set(orbX, orbBaseY, orbZ);
+  orb.castShadow = true;
+  group.add(orb);
+
+  const dogState = { hopTimer: 0 };
+  const triggerDogFetch = () => {
+    dogState.hopTimer = 1.5;
+    spawnSparks(orb.position.clone().add(new THREE.Vector3(0, 0.18, 0)), 0x67e8f9, 11);
+    const badge = DOG_BADGES[dogBadgeIdx % DOG_BADGES.length];
+    dogBadgeIdx += 1;
+    onToast(badge, "dog");
+  };
+
+  registerInteractive(dogGroup, {
+    type: "dog",
+    label: "Friendly pup · click to fetch badge!",
+    onClick: triggerDogFetch
+  });
+  registerInteractive(orb, {
+    type: "orb",
+    label: "Project Orb · click to fetch achievement!",
+    onClick: triggerDogFetch
+  });
+
+  // 4. Four glowing beveled Skill Cubes resting gracefully on the upper hill crest (clear of bottom dock!)
+  const cubeSpecs = [
+    { label: "JAVA", x: -2.06, z: 0.22, bg: "#2b6cb0", fg: "#fff8d6", accent: "#f8d958", ch: "rbac" },
+    { label: "PY", x: -0.76, z: 1.26, bg: "#1c7c54", fg: "#eafff2", accent: "#c9f05e", ch: "nlp" },
+    { label: "SQL", x: 0.64, z: 1.26, bg: "#c93836", fg: "#ffffff", accent: "#ffe394", ch: "projects" },
+    { label: "NLP", x: 2.1, z: 0.26, bg: "#4c51bf", fg: "#f3f4ff", accent: "#67e8f9", ch: "recsys" }
+  ];
+
+  cubeSpecs.forEach((spec, idx) => {
+    const tex = new THREE.CanvasTexture(makeLabelTexture(spec.label, spec.bg, spec.fg, spec.accent));
+    tex.colorSpace = THREE.SRGBColorSpace;
+    const mat = new THREE.MeshStandardMaterial({
+      map: tex,
+      roughness: 0.32,
+      metalness: 0.08,
+      emissive: new THREE.Color(spec.bg),
+      emissiveIntensity: 0.28
+    });
+    const cube = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.28, 0.28), mat);
+    const cy = getHillY(spec.x, spec.z) + 0.17;
+    cube.position.set(spec.x, cy, spec.z);
+    cube.rotation.set(0.18, idx * 0.65 - 0.3, 0.08);
+    cube.castShadow = true;
+    group.add(cube);
+
+    cubeItems.push({ cube, baseY: cy, phase: idx * 1.4, baseEmissive: 0.28, hovered: false });
+    registerInteractive(cube, {
+      type: "skill",
+      label: `${spec.label} Lab · click to load on CRT`,
+      onHover: (isOver) => {
+        cubeItems[idx].hovered = isOver;
+      },
+      onClick: () => {
+        spawnSparks(cube.position.clone().add(new THREE.Vector3(0, 0.2, 0)), 0xffe066, 7);
+        onSelectChannel(spec.ch, `${spec.label} module loaded on CRT!`);
+      }
+    });
+  });
+
+  // 5. Ambient Props: tiny stack of engineering books + cassette tape + retro mouse
+  const bookStack = new THREE.Group();
+  const bookConfigs = [
+    { label: "JAVA", bg: "#c93836", stripe: "#f8d958", w: 0.56, d: 0.38, h: 0.11, rot: 0.12 },
+    { label: "SQL", bg: "#20558c", stripe: "#7ad6f5", w: 0.52, d: 0.36, h: 0.1, rot: -0.08 },
+    { label: "ML", bg: "#217a53", stripe: "#c9f05e", w: 0.48, d: 0.34, h: 0.095, rot: 0.22 }
+  ];
+  let stackY = 0;
+  bookConfigs.forEach((bk) => {
+    const coverTex = new THREE.CanvasTexture(makeBookCoverTexture(bk.label, bk.bg, bk.stripe));
+    coverTex.colorSpace = THREE.SRGBColorSpace;
+    const coverMat = new THREE.MeshStandardMaterial({ color: bk.bg, roughness: 0.65 });
+    const pageMat = new THREE.MeshStandardMaterial({ color: 0xf7f1e1, roughness: 0.85 });
+    const spineMat = new THREE.MeshStandardMaterial({ map: coverTex, roughness: 0.6 });
+    const book = new THREE.Mesh(new THREE.BoxGeometry(bk.w, bk.h, bk.d), [
+      pageMat,
+      pageMat,
+      coverMat,
+      coverMat,
+      spineMat,
+      coverMat
+    ]);
+    book.position.set(0, stackY + bk.h / 2, 0);
+    book.rotation.y = bk.rot;
+    book.castShadow = true;
+    bookStack.add(book);
+    stackY += bk.h;
+  });
+  const bx = -1.72;
+  const bz = -0.32;
+  bookStack.position.set(bx, getHillY(bx, bz) - 0.01, bz);
+  bookStack.rotation.y = 0.42;
+  group.add(bookStack);
+  registerInteractive(bookStack, {
+    type: "prop",
+    label: "Core Books · click to view Projects",
+    onClick: () => onSelectChannel("projects", "Opened Engineering Projects on CRT!")
+  });
+
+  // Retro cassette leaning against books
+  const cassTex = new THREE.CanvasTexture(makeCassetteTexture());
+  cassTex.colorSpace = THREE.SRGBColorSpace;
+  const cassette = new THREE.Mesh(
+    new THREE.BoxGeometry(0.32, 0.2, 0.045),
+    new THREE.MeshStandardMaterial({ map: cassTex, roughness: 0.5 })
+  );
+  cassette.position.set(bx + 0.3, getHillY(bx + 0.3, bz + 0.2) + 0.1, bz + 0.22);
+  cassette.rotation.set(-0.22, 0.28, 0.06);
+  cassette.castShadow = true;
+  group.add(cassette);
+  registerInteractive(cassette, {
+    type: "prop",
+    label: "NLP 90% Cassette · click to launch NLP Lab",
+    onClick: () => onSelectChannel("nlp", "Inserted NLP 90% Query Tape!")
+  });
+
+  // Retro beige mouse on the grassy hill front-left corner
+  const mouseGroup = new THREE.Group();
+  const mouseShell = new THREE.Mesh(
+    new THREE.BoxGeometry(0.18, 0.08, 0.26),
+    new THREE.MeshStandardMaterial({ color: 0xeae6dc, roughness: 0.45 })
+  );
+  mouseShell.castShadow = true;
+  const btnL = new THREE.Mesh(
+    new THREE.BoxGeometry(0.075, 0.02, 0.09),
+    new THREE.MeshStandardMaterial({ color: 0xc8c2b4, roughness: 0.4 })
+  );
+  btnL.position.set(-0.04, 0.042, 0.06);
+  const btnR = btnL.clone();
+  btnR.position.x = 0.04;
+  mouseGroup.add(mouseShell, btnL, btnR);
+  const mx = -0.1;
+  const mz = 1.24;
+  mouseGroup.position.set(mx, getHillY(mx, mz) + 0.05, mz);
+  mouseGroup.rotation.y = 0.35;
+  group.add(mouseGroup);
+
+  function update(elapsed, dt) {
+    // Animate birds
+    for (const b of animatedBirds) {
+      b.phase += dt;
+      if (b.chirpTimer > 0) {
+        b.chirpTimer = Math.max(0, b.chirpTimer - dt);
+      }
+
+      if (b.mode === "perch") {
+        const hop = b.chirpTimer > 0 ? Math.abs(Math.sin(b.chirpTimer * 18)) * 0.24 : 0;
+        b.bird.position.y = b.baseY + hop;
+        b.head.rotation.x = Math.sin(elapsed * 2.4) * 0.14 - (b.chirpTimer > 0 ? 0.25 : 0);
+        b.head.rotation.y = Math.sin(elapsed * 1.1) * 0.28;
+        const flap = b.chirpTimer > 0 ? Math.sin(b.chirpTimer * 26) * 0.65 : 0.06;
+        b.wingLPivot.rotation.z = flap;
+        b.wingRPivot.rotation.z = -flap;
+      } else if (b.mode === "ground") {
+        const peck = Math.max(0, Math.sin(elapsed * 1.7 + b.phase)) > 0.86;
+        const hop = b.chirpTimer > 0
+          ? Math.abs(Math.sin(b.chirpTimer * 16)) * 0.26
+          : Math.max(0, Math.sin(elapsed * 3.1 + b.phase)) * 0.05;
+        b.bird.position.y = b.baseY + hop;
+        b.bird.rotation.y = b.baseRot + Math.sin(elapsed * 0.9 + b.phase) * 0.28;
+        b.head.rotation.x = peck ? 0.55 : 0.05;
+        const flap = b.chirpTimer > 0 ? Math.sin(b.chirpTimer * 24) * 0.72 : 0.05;
+        b.wingLPivot.rotation.z = flap;
+        b.wingRPivot.rotation.z = -flap;
+      } else if (b.mode === "sky") {
+        const t = elapsed * b.speed + b.offset;
+        const x = Math.cos(t) * b.rx;
+        const z = b.cz + Math.sin(t) * b.rz;
+        const y = b.cy + Math.sin(t * 2) * 0.45;
+        const dx = -Math.sin(t) * b.rx * b.speed;
+        const dz = Math.cos(t) * b.rz * b.speed;
+        b.bird.position.set(x, y, z);
+        b.bird.rotation.y = Math.atan2(dx, dz);
+        const flap = Math.sin(elapsed * 7.8 + b.offset) * 0.72;
+        b.wingLPivot.rotation.z = flap;
+        b.wingRPivot.rotation.z = -flap;
+      }
+    }
+
+    // Animate cat breathing, stretching, and tail twitch
+    if (catState.wakeTimer > 0) {
+      catState.wakeTimer = Math.max(0, catState.wakeTimer - dt);
+    }
+    const catAwake = catState.wakeTimer > 0 || catState.hover;
+    const breath = 1 + Math.sin(elapsed * 2.1) * 0.03;
+    catBody.scale.set(1.25, (catAwake ? 0.84 : 0.72) * breath, 1.0);
+    catHeadPivot.position.y = catAwake ? 0.34 + Math.sin(elapsed * 4.2) * 0.02 : 0.24;
+    catHeadPivot.rotation.z = catAwake ? Math.sin(elapsed * 3.1) * 0.12 : 0.22;
+    catTailPivot.rotation.y = Math.sin(elapsed * (catAwake ? 7.5 : 1.4)) * (catAwake ? 0.35 : 0.1);
+
+    // Animate dog wagging & excited fetch hop
+    const wagSpeed = dogState.hopTimer > 0 ? 18 : 7.5;
+    dogTailPivot.rotation.y = Math.sin(elapsed * wagSpeed) * 0.42;
+    if (dogState.hopTimer > 0) {
+      dogState.hopTimer = Math.max(0, dogState.hopTimer - dt);
+      const t = 1 - dogState.hopTimer / 1.5;
+      dogGroup.position.y = dogY + Math.abs(Math.sin(t * Math.PI * 3)) * 0.32;
+      dogGroup.position.x = dogX + Math.sin(t * Math.PI) * 0.38;
+      orb.position.y = orbBaseY + Math.abs(Math.sin(t * Math.PI * 2.5)) * 0.42;
+    } else {
+      dogGroup.position.x = dogX;
+      dogGroup.position.y = dogY;
+      orb.position.y = orbBaseY + Math.sin(elapsed * 2.2) * 0.06;
+    }
+    orb.rotation.y = elapsed * 1.1;
+    orb.rotation.x = elapsed * 0.6;
+
+    // Float glowing skill cubes subtly
+    for (const c of cubeItems) {
+      c.cube.position.y = c.baseY + Math.sin(elapsed * 2.0 + c.phase) * (c.hovered ? 0.09 : 0.035);
+      c.cube.material.emissiveIntensity = c.hovered ? 0.68 : c.baseEmissive;
+    }
+
+    // Update celebration sparks
+    for (let i = sparkPool.length - 1; i >= 0; i--) {
+      const sp = sparkPool[i];
+      sp.life += dt;
+      if (sp.life >= sp.maxLife) {
+        group.remove(sp.mesh);
+        sp.mesh.material.dispose();
+        sparkPool.splice(i, 1);
+      } else {
+        sp.vel.y -= 3.8 * dt;
+        sp.mesh.position.addScaledVector(sp.vel, dt);
+        sp.mesh.rotation.x += 5 * dt;
+        sp.mesh.rotation.y += 4 * dt;
+        sp.mesh.material.opacity = 1 - sp.life / sp.maxLife;
+      }
+    }
+  }
+
+  return { group, interactables, update };
+}
