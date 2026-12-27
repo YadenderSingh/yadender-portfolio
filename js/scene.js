@@ -772,6 +772,14 @@ export async function createPortfolioScene({
   }
 
   const raycaster = new THREE.Raycaster();
+function getInteractiveMeta(obj) {
+  let cur = obj;
+  while (cur) {
+    if (cur.userData && cur.userData.interactive) return cur.userData.interactive;
+    cur = cur.parent;
+  }
+  return null;
+}
   const pointerNdc = new THREE.Vector2();
 
   function updatePointerNdc(clientX, clientY) {
@@ -815,12 +823,13 @@ export async function createPortfolioScene({
     }
 
     updatePointerNdc(e.clientX, e.clientY);
+    scene.updateMatrixWorld(true);
     raycaster.setFromCamera(pointerNdc, camera);
-    const hits = raycaster.intersectObjects(allInteractables, false);
+    const hits = raycaster.intersectObjects(allInteractables, true);
 
     if (hits.length > 0) {
       const hit = hits[0];
-      const meta = hit.object.userData.interactive;
+      const meta = getInteractiveMeta(hit.object);
 
       if (hoveredObj && hoveredObj !== meta && hoveredObj.onHover) {
         hoveredObj.onHover(false);
@@ -852,8 +861,9 @@ export async function createPortfolioScene({
 
     if (!wasClick) return;
     updatePointerNdc(e.clientX, e.clientY);
+    scene.updateMatrixWorld(true);
     raycaster.setFromCamera(pointerNdc, camera);
-    const hits = raycaster.intersectObjects(allInteractables, false);
+    const hits = raycaster.intersectObjects(allInteractables, true);
     if (!hits.length) {
       // Clicking empty sky outside TV smoothly returns to hill overview
       if (camState.zoomed) setZoomed(false);
@@ -861,7 +871,7 @@ export async function createPortfolioScene({
     }
 
     const hit = hits[0];
-    const meta = hit.object.userData.interactive;
+    const meta = getInteractiveMeta(hit.object);
     if (!meta) return;
 
     if (meta.type === "screen" && hit.uv) {
