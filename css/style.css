@@ -1631,3 +1631,31 @@ body {
 .welcome-actions {
   gap: 0 !important;
 }
+
+/* REMOVED_WATERMARK_BOX_AND_SEMICIRCLE */
+.viewfinder,
+#viewfinder,
+.sky-arc,
+#sky-arc,
+.semi-circle,
+#semi-circle,
+.arc-overlay,
+#arc-overlay,
+.frame-overlay,
+#frame-overlay,
+.viewfinder-frame,
+#viewfinder-frame,
+.hud-frame,
+#hud-frame,
+.orbit-ring {
+  display: none !important;
+  border: none !important;
+  outline: none !important;
+  background: none !important;
+}
+
+.watermark, .watermark-left, .watermark-right, .bg-word, .bg-title, .giant-word {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
