@@ -112,6 +112,21 @@ const crtScreen = new CrtScreen(offscreenCanvas, {
 });
 window.__yadenderCrtScreen = crtScreen;
 initMusicPlayer(crtScreen);
+// YM_POINTER_FALLBACK: try both normal and inverted Y so CRT music buttons & rows always click
+(function () {
+  const _oc = crtScreen.handlePointerClick.bind(crtScreen);
+  crtScreen.handlePointerClick = function (u, v) {
+    try { _oc(u, v); } catch(e) {}
+    try { _oc(u, 1 - v); } catch(e) {}
+  };
+  const _om = crtScreen.handlePointerMove.bind(crtScreen);
+  crtScreen.handlePointerMove = function (u, v) {
+    let res = null;
+    try { res = _om(u, v); } catch(e) {}
+    if (!res) { try { res = _om(u, 1 - v); } catch(e) {} }
+    return res;
+  };
+})();
 // YM_FIXED_POINTER_CLICK: try normal Y, fallback inverted Y for TV screen buttons
 (function () {
   const _oc = crtScreen.handlePointerClick.bind(crtScreen);
