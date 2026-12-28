@@ -246,6 +246,32 @@ function injectLandingCSS() {
 
 
 function hideOldHudDuringLanding() {
+  // YL_DIRECT_WATERMARK_KILL: hide giant standalone SOFTWARE / ENGINEER background words
+  const killGiant = () => {
+    document.querySelectorAll("body *").forEach((el) => {
+      if (!el || el.closest("#yadender-landing-v2") || el.id === "scene-container" || el.id === "yadender-music-lcd") return;
+      // check direct text nodes only (so brand pill "YADENDER SINGH · SOFTWARE ENGINEER" is untouched)
+      let direct = "";
+      el.childNodes.forEach((n) => { if (n.nodeType === 3) direct += n.textContent; });
+      direct = direct.trim();
+      const cs = window.getComputedStyle(el);
+      const fs = parseFloat(cs.fontSize || "0");
+      const isStandaloneWord = /^(SOFTWARE|ENGINEER|SOFTWARE\s+ENGINEER)$/i.test(direct);
+      const isHugeBg = fs >= 36 && /SOFTWARE|ENGINEER/i.test(direct) && !/YADENDER/i.test(direct);
+      if (isStandaloneWord || isHugeBg) {
+        el.style.setProperty("display", "none", "important");
+        el.style.setProperty("visibility", "hidden", "important");
+        el.style.setProperty("opacity", "0", "important");
+        el.dataset.ylHidden = "1";
+        if (el.parentElement && el.parentElement.children.length === 1) {
+          el.parentElement.style.setProperty("display", "none", "important");
+        }
+      }
+    });
+  };
+  killGiant();
+  setTimeout(killGiant, 100);
+  setTimeout(killGiant, 400);
   // YL_ROBUST_WATERMARK_KILL
   document.querySelectorAll("*").forEach((el) => {
     if (!el || el.closest("#yadender-landing-v2") || el.id === "scene-container" || el.id === "yadender-music-lcd") return;

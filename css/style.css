@@ -1683,3 +1683,12 @@ body.yl-landing-active #giant-text {
   visibility: hidden !important;
   opacity: 0 !important;
 }
+
+/* YL_FINAL_WATERMARK_CSS */
+.bg-words, .bg-words-wrap, .background-words, .giant-words, .hero-watermark,
+.giant-bg-text, .hero-bg, .watermark-wrap, .sky-watermark, .title-watermark,
+#bg-words, #giant-words, #watermark, #hero-watermark, .watermark {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
