@@ -298,7 +298,10 @@ function syncLabDrawer() {
     .join("");
 }
 
-function toggleLabDrawer(forceOpen) {
+function toggleLabDrawer() {
+  // YADENDER_SAFE_LABDRAWER
+  const _d = document.getElementById("lab-drawer"); if (!_d) return;
+
   const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : labDrawer.classList.contains("hidden");
   labDrawer.classList.toggle("hidden", !shouldOpen);
   if (shouldOpen) syncLabDrawer();
@@ -486,8 +489,8 @@ document.getElementById("btn-power").addEventListener("click", () => {
   if (sceneApi) sceneApi.triggerRedPress();
   showToast(on ? "CRT Monitor Powered ON" : "CRT Monitor Powered OFF (Standby)");
 });
-document.getElementById("btn-lab-drawer").addEventListener("click", () => toggleLabDrawer());
-document.getElementById("close-lab-drawer").addEventListener("click", () => toggleLabDrawer(false));
+const _btnLabDrawer = document.getElementById("btn-lab-drawer"); if (_btnLabDrawer) _btnLabDrawer.addEventListener("click", () => toggleLabDrawer());
+const _closeLabDrawer = document.getElementById("close-lab-drawer"); if (_closeLabDrawer) _closeLabDrawer.addEventListener("click", () => toggleLabDrawer(false));
 document.getElementById("btn-reset-cam").addEventListener("click", () => {
   if (sceneApi && typeof sceneApi.zoomOut === "function") sceneApi.zoomOut();
   else if (sceneApi) sceneApi.resetCamera();

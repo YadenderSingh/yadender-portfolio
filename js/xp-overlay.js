@@ -85,6 +85,14 @@
       sceneContainer.addEventListener("dblclick", () => openXp("home"));
     }
 
+    const fbBtn = document.getElementById("btn-xp-fallback");
+    if (fbBtn) {
+      fbBtn.addEventListener("click", () => {
+        fbBtn.style.display = "none";
+        openXp("home");
+      });
+    }
+
     // Detect which local XP server is alive
     detectXpServer((base) => {
       if (base) {
