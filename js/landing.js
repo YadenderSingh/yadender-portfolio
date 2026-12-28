@@ -129,6 +129,26 @@ function injectLandingCSS() {
   const st = document.createElement("style");
   st.id = "yadender-landing-css";
   st.textContent = `
+  /* Hide old HUD/dock/header while on 3D landing */
+  body.yl-landing-active #channel-buttons,
+  body.yl-landing-active .dock-link,
+  body.yl-landing-active #remote-dock,
+  body.yl-landing-active .bottom-dock,
+  body.yl-landing-active .hud-header,
+  body.yl-landing-active .top-left-hud,
+  body.yl-landing-active .top-right-actions,
+  body.yl-landing-active .top-right-hud,
+  body.yl-landing-active header,
+  body.yl-landing-active .site-header,
+  body.yl-landing-active .hud-top,
+  body.yl-landing-active .top-bar,
+  body.yl-landing-active .dock,
+  body.yl-landing-active .hud-left,
+  body.yl-landing-active .hud-right,
+  body.yl-landing-active .top-actions,
+  body.yl-landing-active #top-hud {
+    display: none !important;
+  }
   /* Kill old welcome card, watermark, boxes, semicircle/frame overlays */
   .welcome-overlay,
   .watermark, .watermark-left, .watermark-right, .bg-word, .bg-title, .giant-word,
@@ -216,8 +236,33 @@ function injectLandingCSS() {
   document.head.appendChild(st);
 }
 
+
+function hideOldHudDuringLanding() {
+  const keep = new Set(["yadender-landing-v2", "yadender-music-lcd"]);
+  document.querySelectorAll("body > *").forEach((el) => {
+    if (!el || keep.has(el.id)) return;
+    const cs = getComputedStyle(el);
+    if (cs.position === "fixed" && el.id !== "scene-container" && !el.id.includes("landing")) {
+      // hide fixed HUD/docks/modals except scene & landing
+      if (el.id !== "yadender-spotify-panel") {
+        el.dataset.ylHidden = "1";
+        el.style.setProperty("display", "none", "important");
+      }
+    }
+  });
+}
+function showOldHudAfterLanding() {
+  document.querySelectorAll('[data-yl-hidden="1"]').forEach((el) => {
+    el.style.removeProperty("display");
+    delete el.dataset.ylHidden;
+  });
+  document.body.classList.remove("yl-landing-active");
+}
+
 function mountLanding() {
   injectLandingCSS();
+  document.body.classList.add('yl-landing-active');
+  hideOldHudDuringLanding();
   if (document.getElementById("yadender-landing-v2")) return;
 
   const root = document.createElement("div");
@@ -288,6 +333,7 @@ function mountLanding() {
     stopAcoustic();
     root.classList.add("fade-out");
     setTimeout(() => { root.style.display = "none"; }, 480);
+    showOldHudAfterLanding();
   }
 
   cheerBtn.addEventListener("click", () => cheer(input.value));

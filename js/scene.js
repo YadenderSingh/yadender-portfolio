@@ -960,11 +960,11 @@ function getInteractiveMeta(obj) {
     const cz = lookTarget.z + Math.cos(camState.azimuth) * Math.cos(camState.elevation) * camState.distance;
     if (typeof window !== "undefined" && window.__yadenderLanding !== false) {
       heroGroup.visible = false;
-      const lx = Math.sin(elapsed * 0.32) * 0.22;
-      const ly = 1.42 + Math.sin(elapsed * 0.55) * 0.04;
-      const lz = 3.45;
-      camera.position.lerp(new THREE.Vector3(lx, ly, lz), Math.min(1, dt * 3.2));
-      camera.lookAt(0, 0.78, 1.05);
+      const lx = Math.sin(elapsed * 0.28) * 0.22;
+      const ly = 1.02 + Math.sin(elapsed * 0.5) * 0.03;
+      const lz = 4.65;
+      camera.position.lerp(new THREE.Vector3(lx, ly, lz), Math.min(1, dt * 3.0));
+      camera.lookAt(0, 0.58, 1.55);
     } else {
       heroGroup.visible = true;
       camera.position.set(cx, cy, cz);

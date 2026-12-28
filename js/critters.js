@@ -737,14 +737,44 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
     const _beat = _dancing ? (_ms && _ms.beat ? _ms.beat : 0.65) : 0;
     const _energy = _dancing ? (_cheering || _landingNow ? 1.0 : (_ms.energy || 0.85)) : 0;
 
-    // Hide TV-area props on landing so only sky, hill, dog, cat and birds are shown
+    // Hide ALL props/cubes/books/mouse/deck on landing; keep only cat, dog, birds
     if (typeof cubeItems !== "undefined") {
       for (const c of cubeItems) { if (c && c.cube) c.cube.visible = !_landingNow; }
     }
     if (typeof musicDeckGroup !== "undefined" && musicDeckGroup) musicDeckGroup.visible = !_landingNow;
     if (typeof mouseGroup !== "undefined" && mouseGroup) mouseGroup.visible = !_landingNow;
+    if (typeof orb !== "undefined" && orb) orb.visible = !_landingNow;
+    if (typeof bookStack !== "undefined" && bookStack) bookStack.visible = !_landingNow;
+    if (typeof booksGroup !== "undefined" && booksGroup) booksGroup.visible = !_landingNow;
+    if (typeof cassette !== "undefined" && cassette) cassette.visible = !_landingNow;
+
+    const _birdParents = new Set();
+    if (typeof animatedBirds !== "undefined") {
+      for (const b of animatedBirds) {
+        if (b && b.bird) {
+          _birdParents.add(b.bird);
+          if (b.bird.parent) _birdParents.add(b.bird.parent);
+        }
+      }
+    }
+    if (typeof group !== "undefined" && group && Array.isArray(group.children)) {
+      for (const ch of group.children) {
+        if (!ch) continue;
+        const keepOnLanding = (ch === catGroup) || (ch === dogGroup) || _birdParents.has(ch);
+        if (_landingNow) {
+          if (!ch.userData.__ylOrigVisibleSet) {
+            ch.userData.__ylOrigVisible = ch.visible;
+            ch.userData.__ylOrigVisibleSet = true;
+          }
+          ch.visible = keepOnLanding;
+        } else if (ch.userData.__ylOrigVisibleSet) {
+          ch.visible = ch.userData.__ylOrigVisible;
+          delete ch.userData.__ylOrigVisibleSet;
+        }
+      }
+    }
     if (typeof dogBubbleSprite !== "undefined" && dogBubbleSprite) {
-      dogBubbleSprite.visible = _landingNow;
+      dogBubbleSprite.visible = false;
       const desiredText = (typeof window !== "undefined" && window.__yadenderDogGreeting) || "Woof! Who are you?";
       if (desiredText !== lastDogBubbleText) {
         lastDogBubbleText = desiredText;
