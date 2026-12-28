@@ -18,6 +18,7 @@ import {
 import { evaluateRbac } from "./demos.js";
 import { CrtScreen } from "./screen.js";
 import { initMusicPlayer } from "./music.js";
+import "./landing.js";
 import { isWebGLAvailable, createPortfolioScene } from "./scene.js";
 
 // DOM references

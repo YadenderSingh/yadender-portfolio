@@ -684,11 +684,75 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
     }
   });
 
+
+  // YADENDER_LANDING_DOG_BUBBLE: 3D speech bubble above dog on landing page
+  const dogBubbleCanvas = document.createElement("canvas");
+  dogBubbleCanvas.width = 640;
+  dogBubbleCanvas.height = 180;
+  const dogBubbleCtx = dogBubbleCanvas.getContext("2d");
+  function drawDogBubble(text) {
+    dogBubbleCtx.clearRect(0, 0, 640, 180);
+    dogBubbleCtx.fillStyle = "rgba(255,255,255,0.96)";
+    dogBubbleCtx.strokeStyle = "#173454";
+    dogBubbleCtx.lineWidth = 8;
+    dogBubbleCtx.beginPath();
+    dogBubbleCtx.roundRect(10, 10, 620, 130, 28);
+    dogBubbleCtx.fill();
+    dogBubbleCtx.stroke();
+    // little pointer triangle
+    dogBubbleCtx.beginPath();
+    dogBubbleCtx.moveTo(290, 140);
+    dogBubbleCtx.lineTo(350, 140);
+    dogBubbleCtx.lineTo(320, 176);
+    dogBubbleCtx.closePath();
+    dogBubbleCtx.fillStyle = "rgba(255,255,255,0.96)";
+    dogBubbleCtx.fill();
+    dogBubbleCtx.strokeStyle = "#173454";
+    dogBubbleCtx.lineWidth = 8;
+    dogBubbleCtx.stroke();
+    dogBubbleCtx.fillStyle = "#173454";
+    dogBubbleCtx.font = "800 32px ui-monospace, Menlo, monospace";
+    dogBubbleCtx.textAlign = "center";
+    dogBubbleCtx.textBaseline = "middle";
+    dogBubbleCtx.fillText(String(text).slice(0, 30), 320, 76);
+  }
+  drawDogBubble("Woof! Who are you?");
+  const dogBubbleTex = new THREE.CanvasTexture(dogBubbleCanvas);
+  dogBubbleTex.colorSpace = THREE.SRGBColorSpace;
+  const dogBubbleMat = new THREE.SpriteMaterial({ map: dogBubbleTex, transparent: true, depthTest: false });
+  const dogBubbleSprite = new THREE.Sprite(dogBubbleMat);
+  dogBubbleSprite.scale.set(1.35, 0.38, 1);
+  dogBubbleSprite.position.set(0, 1.05, 0.1);
+  dogBubbleSprite.visible = false;
+  dogGroup.add(dogBubbleSprite);
+  let lastDogBubbleText = "Woof! Who are you?";
+
+  // Ensure perched bird stays visible on landing by reparenting a small helper? Keep hidden with CRT on landing.
+
   function update(elapsed, dt) {
     const _ms = (typeof window !== "undefined" && window.__yadenderMusicState) || null;
-    const _dancing = !!(_ms && _ms.playing);
-    const _beat = _dancing ? (_ms.beat || 0) : 0;
-    const _energy = _dancing ? (_ms.energy || 0.85) : 0;
+    const _cheering = typeof window !== "undefined" && Date.now() < (window.__yadenderCheerUntil || 0);
+    const _landingNow = typeof window !== "undefined" && window.__yadenderLanding !== false;
+    const _dancing = !!(_ms && _ms.playing) || _cheering || _landingNow;
+    const _beat = _dancing ? (_ms && _ms.beat ? _ms.beat : 0.65) : 0;
+    const _energy = _dancing ? (_cheering || _landingNow ? 1.0 : (_ms.energy || 0.85)) : 0;
+
+    // Hide TV-area props on landing so only sky, hill, dog, cat and birds are shown
+    if (typeof cubeItems !== "undefined") {
+      for (const c of cubeItems) { if (c && c.cube) c.cube.visible = !_landingNow; }
+    }
+    if (typeof musicDeckGroup !== "undefined" && musicDeckGroup) musicDeckGroup.visible = !_landingNow;
+    if (typeof mouseGroup !== "undefined" && mouseGroup) mouseGroup.visible = !_landingNow;
+    if (typeof dogBubbleSprite !== "undefined" && dogBubbleSprite) {
+      dogBubbleSprite.visible = _landingNow;
+      const desiredText = (typeof window !== "undefined" && window.__yadenderDogGreeting) || "Woof! Who are you?";
+      if (desiredText !== lastDogBubbleText) {
+        lastDogBubbleText = desiredText;
+        drawDogBubble(desiredText);
+        dogBubbleTex.needsUpdate = true;
+      }
+      dogBubbleSprite.position.y = 1.05 + Math.sin(elapsed * 3.5) * 0.04;
+    }
 
     // Animate birds
     for (const b of animatedBirds) {

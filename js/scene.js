@@ -958,8 +958,18 @@ function getInteractiveMeta(obj) {
     const cx = lookTarget.x + Math.sin(camState.azimuth) * Math.cos(camState.elevation) * camState.distance;
     const cy = lookTarget.y + Math.sin(camState.elevation) * camState.distance;
     const cz = lookTarget.z + Math.cos(camState.azimuth) * Math.cos(camState.elevation) * camState.distance;
-    camera.position.set(cx, cy, cz);
-    camera.lookAt(lookTarget);
+    if (typeof window !== "undefined" && window.__yadenderLanding !== false) {
+      heroGroup.visible = false;
+      const lx = Math.sin(elapsed * 0.32) * 0.22;
+      const ly = 1.42 + Math.sin(elapsed * 0.55) * 0.04;
+      const lz = 3.45;
+      camera.position.lerp(new THREE.Vector3(lx, ly, lz), Math.min(1, dt * 3.2));
+      camera.lookAt(0, 0.78, 1.05);
+    } else {
+      heroGroup.visible = true;
+      camera.position.set(cx, cy, cz);
+      camera.lookAt(lookTarget);
+    }
 
     // Animate drifting fluffy clouds
     for (let i = 0; i < puffs.length; i++) {

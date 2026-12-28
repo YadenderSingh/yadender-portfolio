@@ -1,0 +1,327 @@
+// Yadender Portfolio — Inspiring 3D Landing Experience (Acoustic + Dog prompt + Cheering critters)
+const NAME_KEY = "yadenderVisitorName";
+const CHORDS = [
+  [261.63, 329.63, 392.00, 493.88], // Cmaj7
+  [196.00, 246.94, 293.66, 392.00], // G
+  [220.00, 261.63, 329.63, 392.00], // Am7
+  [174.61, 220.00, 261.63, 349.23]  // Fmaj7
+];
+
+let audioCtx = null, master = null, loopTimer = null;
+let acousticOn = true, userMuted = false, started = false, cheerDone = false;
+const bufferCache = new Map();
+
+window.__yadenderLanding = true;
+window.__yadenderCheerUntil = 0;
+window.__yadenderDogGreeting = "";
+
+function ensureAudio() {
+  if (audioCtx) return audioCtx;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return null;
+  audioCtx = new AC();
+  master = audioCtx.createGain();
+  master.gain.value = 0.16;
+  master.connect(audioCtx.destination);
+  return audioCtx;
+}
+
+function ksPluckBuffer(ctx, freq, dur = 2.1) {
+  const key = Math.round(freq * 10);
+  if (bufferCache.has(key)) return bufferCache.get(key);
+  const sr = ctx.sampleRate;
+  const N = Math.max(2, Math.round(sr / freq));
+  const len = Math.floor(sr * dur);
+  const buf = ctx.createBuffer(1, len, sr);
+  const data = buf.getChannelData(0);
+  const ring = new Float32Array(N);
+  for (let i = 0; i < N; i++) ring[i] = Math.random() * 2 - 1;
+  let idx = 0;
+  for (let i = 0; i < len; i++) {
+    const next = (idx + 1) % N;
+    const v = 0.9965 * 0.5 * (ring[idx] + ring[next]);
+    const fade = i > len - 2000 ? Math.max(0, (len - i) / 2000) : 1;
+    data[i] = ring[idx] * fade;
+    ring[idx] = v;
+    idx = next;
+  }
+  bufferCache.set(key, buf);
+  return buf;
+}
+
+function pluckNote(freq, when, gainVal = 0.24, pan = 0) {
+  if (!audioCtx || !master) return;
+  const src = audioCtx.createBufferSource();
+  src.buffer = ksPluckBuffer(audioCtx, freq);
+  const fl = audioCtx.createBiquadFilter();
+  fl.type = "lowpass";
+  fl.frequency.setValueAtTime(2800, when);
+  fl.frequency.exponentialRampToValueAtTime(900, when + 1.4);
+  const g = audioCtx.createGain();
+  g.gain.setValueAtTime(gainVal, when);
+  g.gain.exponentialRampToValueAtTime(0.0008, when + 1.9);
+  src.connect(fl);
+  fl.connect(g);
+  if (audioCtx.createStereoPanner) {
+    const p = audioCtx.createStereoPanner();
+    p.pan.value = pan;
+    g.connect(p);
+    p.connect(master);
+  } else {
+    g.connect(master);
+  }
+  src.start(when);
+}
+
+function scheduleBar(barIdx, startTime) {
+  const chord = CHORDS[barIdx % CHORDS.length];
+  const step = 0.34;
+  const order = [0, 1, 2, 3, 2, 1, 0, 2, 3, 1, 2, 0];
+  order.forEach((deg, i) => {
+    const t = startTime + i * step;
+    pluckNote(chord[deg], t, i === 0 ? 0.28 : 0.18, (i % 2 ? 0.25 : -0.25));
+  });
+}
+
+function startAcoustic() {
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  acousticOn = true;
+  if (loopTimer) return;
+  let bar = 0;
+  let nextTime = ctx.currentTime + 0.15;
+  const barDur = 0.34 * 12;
+  const tick = () => {
+    if (!acousticOn || userMuted) return;
+    if (audioCtx.state === "suspended") return;
+    while (nextTime < audioCtx.currentTime + 0.8) {
+      scheduleBar(bar++, nextTime);
+      nextTime += barDur;
+    }
+  };
+  tick();
+  loopTimer = setInterval(tick, 400);
+}
+
+function stopAcoustic() {
+  acousticOn = false;
+  if (loopTimer) {
+    clearInterval(loopTimer);
+    loopTimer = null;
+  }
+  if (master && audioCtx) {
+    try { master.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.15); } catch (e) {}
+  }
+}
+
+function cheerFlourish() {
+  const ctx = ensureAudio();
+  if (!ctx || userMuted) return;
+  if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  const t = ctx.currentTime + 0.02;
+  const notes = [261.63, 329.63, 392.0, 523.25, 659.25];
+  notes.forEach((f, i) => pluckNote(f, t + i * 0.08, 0.3, i % 2 ? 0.3 : -0.3));
+}
+
+function injectLandingCSS() {
+  if (document.getElementById("yadender-landing-css")) return;
+  const st = document.createElement("style");
+  st.id = "yadender-landing-css";
+  st.textContent = `
+  /* Kill old welcome card, watermark, boxes, semicircle/frame overlays */
+  .welcome-overlay,
+  .watermark, .watermark-left, .watermark-right, .bg-word, .bg-title, .giant-word,
+  .viewfinder, #viewfinder, .sky-arc, #sky-arc, .semi-circle, #semi-circle,
+  .arc-overlay, #arc-overlay, .frame-overlay, #frame-overlay, .hud-frame, #hud-frame {
+    display: none !important;
+  }
+
+  #yadender-landing-v2 {
+    position: fixed; inset: 0; z-index: 80; pointer-events: none;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 20px 24px 28px;
+    transition: opacity 0.45s ease;
+  }
+  #yadender-landing-v2.fade-out { opacity: 0; pointer-events: none; }
+  .yl-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  .yl-brand {
+    pointer-events: auto; background: rgba(10, 28, 58, 0.72);
+    border: 1px solid rgba(255, 255, 255, 0.22); border-radius: 999px;
+    padding: 7px 16px; color: #f8fafc; font-size: 12px; font-weight: 800;
+    letter-spacing: 0.08em; backdrop-filter: blur(8px);
+  }
+  .yl-top-actions { display: flex; gap: 8px; pointer-events: auto; }
+  .yl-pill-btn {
+    background: rgba(10, 28, 58, 0.74); color: #d7f4ff;
+    border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 999px;
+    padding: 7px 14px; font-family: inherit; font-size: 12px; font-weight: 800;
+    cursor: pointer; backdrop-filter: blur(8px);
+  }
+  .yl-pill-btn:hover { border-color: #c9f05e; color: #c9f05e; }
+
+  .yl-stage {
+    pointer-events: auto; align-self: center; width: min(640px, 94vw);
+    background: linear-gradient(180deg, rgba(12, 28, 58, 0.86), rgba(6, 16, 36, 0.92));
+    border: 2px solid rgba(201, 240, 94, 0.55); border-radius: 20px;
+    box-shadow: 0 22px 60px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255,255,255,0.18);
+    padding: 18px 20px 18px; color: #f1f7ff; backdrop-filter: blur(12px);
+    margin-bottom: 10px;
+  }
+  .yl-dog-row { display: flex; align-items: flex-start; gap: 12px; margin-bottom: 12px; }
+  .yl-dog-avatar {
+    width: 48px; height: 48px; border-radius: 14px; flex: 0 0 48px;
+    background: radial-gradient(circle at 35% 30%, #ffd47a, #e29a35);
+    border: 2px solid #fff3d1; display: grid; place-items: center; font-size: 26px;
+    box-shadow: 0 6px 18px rgba(0,0,0,0.35);
+  }
+  .yl-bubble {
+    flex: 1; background: rgba(255, 255, 255, 0.95); color: #16304d;
+    border-radius: 14px; padding: 10px 14px; position: relative;
+    font-size: 13.5px; font-weight: 700; line-height: 1.45;
+    box-shadow: 0 8px 22px rgba(0,0,0,0.28);
+  }
+  .yl-bubble b { color: #b8322f; }
+  .yl-input-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .yl-input {
+    flex: 1; min-width: 190px; background: rgba(5, 14, 32, 0.9);
+    border: 1.5px solid rgba(125, 211, 252, 0.45); border-radius: 12px;
+    padding: 11px 14px; color: #fff; font-family: inherit; font-size: 14px;
+    outline: none;
+  }
+  .yl-input:focus { border-color: #c9f05e; box-shadow: 0 0 0 3px rgba(201, 240, 94, 0.22); }
+  .yl-btn-cheer {
+    background: linear-gradient(135deg, #f8d958, #f59e0b);
+    color: #172033; border: none; border-radius: 12px;
+    padding: 11px 16px; font-family: inherit; font-size: 13px; font-weight: 900;
+    cursor: pointer;
+  }
+  .yl-btn-enter {
+    background: linear-gradient(135deg, #dbff62, #4ade80);
+    color: #07180c; border: none; border-radius: 12px;
+    padding: 11px 18px; font-family: inherit; font-size: 13.5px; font-weight: 900;
+    cursor: pointer; box-shadow: 0 10px 26px rgba(74, 222, 128, 0.4);
+  }
+  .yl-btn-enter:hover { filter: brightness(1.05); transform: translateY(-1px); }
+  .yl-foot {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-top: 12px; font-size: 11px; color: #9dc0e6; gap: 8px;
+  }
+  @media (max-width: 640px) {
+    .yl-stage { padding: 14px; }
+    .yl-dog-avatar { width: 40px; height: 40px; flex-basis: 40px; font-size: 22px; }
+  }
+  `;
+  document.head.appendChild(st);
+}
+
+function mountLanding() {
+  injectLandingCSS();
+  if (document.getElementById("yadender-landing-v2")) return;
+
+  const root = document.createElement("div");
+  root.id = "yadender-landing-v2";
+  root.innerHTML = `
+    <div class="yl-top">
+      <div class="yl-brand">YADENDER SINGH · SOFTWARE ENGINEER</div>
+      <div class="yl-top-actions">
+        <button class="yl-pill-btn" id="yl-audio-toggle" title="Toggle acoustic guitar">♪ ACOUSTIC: ON</button>
+        <button class="yl-pill-btn" id="yl-skip" title="Skip to portfolio">Skip Intro →</button>
+      </div>
+    </div>
+
+    <div class="yl-stage" id="yl-stage">
+      <div class="yl-dog-row">
+        <div class="yl-dog-avatar">🐶</div>
+        <div class="yl-bubble" id="yl-bubble">
+          <b>BISCUIT THE DOG:</b> “Woof! Who are you? Tell me your name — the birds and the cat are waiting to cheer for you for coming here!”
+        </div>
+      </div>
+      <div class="yl-input-row">
+        <input class="yl-input" id="yl-name-input" type="text" maxlength="30" placeholder="Type your name here..." autocomplete="off" />
+        <button class="yl-btn-cheer" id="yl-cheer-btn">Say Hi 🎉</button>
+        <button class="yl-btn-enter" id="yl-enter-btn">Enter Portfolio →</button>
+      </div>
+      <div class="yl-foot">
+        <span id="yl-status">Move your mouse to look around the hill · Click animals to say hi</span>
+        <span>🎸 Soft acoustic in background</span>
+      </div>
+    </div>
+  `;
+  document.body.appendChild(root);
+
+  const input = root.querySelector("#yl-name-input");
+  const bubble = root.querySelector("#yl-bubble");
+  const status = root.querySelector("#yl-status");
+  const cheerBtn = root.querySelector("#yl-cheer-btn");
+  const enterBtn = root.querySelector("#yl-enter-btn");
+  const audioBtn = root.querySelector("#yl-audio-toggle");
+  const skipBtn = root.querySelector("#yl-skip");
+
+  const prev = (() => { try { return sessionStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; } })();
+  if (prev) input.value = prev;
+
+  function refreshAudioLabel() {
+    audioBtn.textContent = userMuted ? "♪ ACOUSTIC: OFF" : "♪ ACOUSTIC: ON";
+  }
+
+  function cheer(nameRaw) {
+    const name = (nameRaw || "").trim() || "Engineer";
+    cheerDone = true;
+    try { sessionStorage.setItem(NAME_KEY, name); } catch (e) {}
+    window.__yadenderDogGreeting = `Welcome, ${name}! 🎉`;
+    window.__yadenderCheerUntil = performance.now() + 6500;
+    bubble.innerHTML = `<b>BISCUIT & THE CREW:</b> “WELCOME, <b>${name.replace(/[<>&]/g, "")}</b>! We’re cheering for you for visiting! Look at the birds, the cat and Biscuit dancing just for you!” 🎉`;
+    status.textContent = `🎉 Cheering for ${name}! Ready to explore the full 3D portfolio.`;
+    cheerFlourish();
+    if (window.__yadenderCheerPulse) window.__yadenderCheerPulse();
+  }
+
+  function enterPortfolio() {
+    const name = (input.value || "").trim();
+    if (name && !cheerDone) {
+      try { sessionStorage.setItem(NAME_KEY, name); } catch (e) {}
+    }
+    window.__yadenderLanding = false;
+    window.__yadenderCheerUntil = 0;
+    stopAcoustic();
+    root.classList.add("fade-out");
+    setTimeout(() => { root.style.display = "none"; }, 480);
+  }
+
+  cheerBtn.addEventListener("click", () => cheer(input.value));
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      e.preventDefault();
+      if (!cheerDone) cheer(input.value);
+      else enterPortfolio();
+    }
+  });
+  enterBtn.addEventListener("click", enterPortfolio);
+  skipBtn.addEventListener("click", enterPortfolio);
+
+  audioBtn.addEventListener("click", () => {
+    userMuted = !userMuted;
+    if (userMuted) stopAcoustic();
+    else { audioCtx = null; master = null; loopTimer = null; startAcoustic(); }
+    refreshAudioLabel();
+  });
+
+  // Start acoustic on first user gesture anywhere (browser autoplay policy)
+  const kickAudio = () => {
+    if (!userMuted && window.__yadenderLanding !== false) startAcoustic();
+  };
+  window.addEventListener("pointerdown", kickAudio, { once: true });
+  window.addEventListener("keydown", kickAudio, { once: true });
+  // Also try immediately in case autoplay is permitted
+  setTimeout(kickAudio, 300);
+}
+
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", mountLanding);
+} else {
+  mountLanding();
+}
+
+window.__yadenderLandingAudio = { start: startAcoustic, stop: stopAcoustic };
