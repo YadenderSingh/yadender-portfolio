@@ -246,6 +246,19 @@ function injectLandingCSS() {
 
 
 function hideOldHudDuringLanding() {
+  // YL_ROBUST_WATERMARK_KILL
+  document.querySelectorAll("*").forEach((el) => {
+    if (!el || el.closest("#yadender-landing-v2") || el.id === "scene-container" || el.id === "yadender-music-lcd") return;
+    const txt = (el.textContent || "").trim();
+    const cs = window.getComputedStyle(el);
+    const fs = parseFloat(cs.fontSize || "0");
+    const isGiantWord = /^(SOFTWARE|ENGINEER|SOFTWARE\s+ENGINEER)$/i.test(txt) && el.children.length === 0;
+    const isHugeBg = fs >= 44 && /SOFTWARE|ENGINEER/i.test(txt) && !el.closest("#yadender-landing-v2");
+    if (isGiantWord || isHugeBg) {
+      el.style.setProperty("display", "none", "important");
+      el.dataset.ylHidden = "1";
+    }
+  });
   // Hide giant SOFTWARE / ENGINEER watermark elements
   document.querySelectorAll("div, span, h1, h2, p, section").forEach((el) => {
     if (!el) return;

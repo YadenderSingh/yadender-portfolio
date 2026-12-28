@@ -960,6 +960,18 @@ function getInteractiveMeta(obj) {
     const cz = lookTarget.z + Math.cos(camState.azimuth) * Math.cos(camState.elevation) * camState.distance;
     if (typeof window !== "undefined" && window.__yadenderLanding !== false) {
       heroGroup.visible = false;
+      // YL_HIDE_3D_WATERMARK_ROBUST
+      scene.traverse((o) => {
+        if (!o) return;
+        const nm = ((o.name || "") + " " + (o.userData && (o.userData.type || o.userData.label || o.userData.name) || "")).toLowerCase();
+        if (/watermark|bg[-_ ]?text|giant|software|engineer|backdrop[-_ ]?text/.test(nm)) {
+          o.visible = false;
+        }
+        if (o.isSprite && o.scale && (o.scale.x > 2.5 || o.scale.y > 1.0)) {
+          // huge floating word sprites behind the scene
+          if (!o.userData || !o.userData.isDogBubble) o.visible = false;
+        }
+      });
       scene.traverse((o) => { if (o && o.userData && (o.userData.watermark || o.userData.bgText || o.name === 'watermark')) o.visible = false; }); // YL_HIDE_3D_BG_TEXT
       const lx = Math.sin(elapsed * 0.28) * 0.20;
       const ly = 0.86 + Math.sin(elapsed * 0.5) * 0.025;

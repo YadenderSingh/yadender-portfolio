@@ -1662,3 +1662,24 @@ body {
 
 /* HIDE_GIANT_WATERMARK_TEXT */
 .watermark, .watermark-left, .watermark-right, .bg-word, .bg-title, .giant-word { display: none !important; }
+
+/* YL_KILL_WATERMARK_CSS */
+body.yl-landing-active .watermark,
+body.yl-landing-active .watermark-left,
+body.yl-landing-active .watermark-right,
+body.yl-landing-active .bg-word,
+body.yl-landing-active .bg-title,
+body.yl-landing-active .giant-word,
+body.yl-landing-active [class*="watermark"],
+body.yl-landing-active [id*="watermark"],
+body.yl-landing-active [class*="bg-word"],
+body.yl-landing-active [class*="bg-title"],
+body.yl-landing-active .hero-bg-text,
+body.yl-landing-active .background-title,
+body.yl-landing-active .sky-text,
+body.yl-landing-active #bg-words,
+body.yl-landing-active #giant-text {
+  display: none !important;
+  visibility: hidden !important;
+  opacity: 0 !important;
+}
