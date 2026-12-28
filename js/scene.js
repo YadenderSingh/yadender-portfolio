@@ -875,11 +875,8 @@ function getInteractiveMeta(obj) {
     if (!meta) return;
 
     if (meta.type === "screen" && hit.uv) {
-      if (!camState.zoomed) {
-        setZoomed(true);
-      } else {
-        crtScreen.handlePointerClick(hit.uv.x, 1 - hit.uv.y);
-      }
+      crtScreen.handlePointerClick(hit.uv.x, 1 - hit.uv.y);
+      if (!camState.zoomed) setZoomed(true);
     } else if (meta.type === "crt-body") {
       setZoomed(true);
     } else if (meta.type === "power-btn") {
@@ -931,9 +928,13 @@ function getInteractiveMeta(obj) {
     elapsed += dt;
 
     // Update CRT canvas texture only when dirty
-    const screenUpdated = crtScreen.renderFrame(dt);
-    if (screenUpdated || (crtScreen.state && crtScreen.state.channel === "music")) {
+    if (crtScreen.state && crtScreen.state.channel === "music") {
+      crtScreen.dirty = true;
+      crtScreen.renderFrame(dt);
       screenTexture.needsUpdate = true;
+    } else {
+      const screenUpdated = crtScreen.renderFrame(dt);
+      if (screenUpdated) screenTexture.needsUpdate = true;
     }
 
     // Power LED pulse

@@ -112,6 +112,17 @@ const crtScreen = new CrtScreen(offscreenCanvas, {
 });
 window.__yadenderCrtScreen = crtScreen;
 initMusicPlayer(crtScreen);
+// YM_FIXED_POINTER_CLICK: try normal Y, fallback inverted Y for TV screen buttons
+(function () {
+  const _oc = crtScreen.handlePointerClick.bind(crtScreen);
+  crtScreen.handlePointerClick = function (u, v) {
+    return _oc(u, v) || _oc(u, 1 - v);
+  };
+  const _om = crtScreen.handlePointerMove.bind(crtScreen);
+  crtScreen.handlePointerMove = function (u, v) {
+    return _om(u, v) || _om(u, 1 - v);
+  };
+})();
 (function () {
   const _origSetChannel = crtScreen.setChannel.bind(crtScreen);
   crtScreen.setChannel = function (id, opts) {
@@ -648,3 +659,5 @@ window.__yadenderPlayMusic = () => {
     if (lcd) lcd.classList.add("visible");
   }
 };
+
+window.__yadenderZoomOut = () => { try { if (typeof zoomOutCRT === "function") zoomOutCRT(); else if (sceneApi && sceneApi.zoomOut) sceneApi.zoomOut(); } catch(e){} };

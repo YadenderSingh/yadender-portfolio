@@ -1253,20 +1253,12 @@ export class CrtScreen {
       this.addHit(id, x, ctrlY, w, btnH, label, fn);
     };
 
-    drawBtn("mus-prev", 278, 112, "◀️ PREV", "#f8d958", "#173454", () => {
-      if (window.__yadenderMusic) window.__yadenderMusic.prev();
-    });
-    drawBtn("mus-toggle", 402, 172, playing ? "❚❚ PAUSE" : "▶️ PLAY TAPE", "#c93836", "#ffffff", () => {
-      if (window.__yadenderMusic) window.__yadenderMusic.toggle();
-    });
-    drawBtn("mus-next", 586, 112, "NEXT ▶️", "#f8d958", "#173454", () => {
-      if (window.__yadenderMusic) window.__yadenderMusic.next();
-    });
-    drawBtn("mus-spotify", 710, 158, "SPOTIFY PLAYLIST ↗️", "#2c8f5c", "#ffffff", () => {
-      const btn = document.getElementById("ym-spotify");
-      if (btn) btn.click();
-    });
-    drawBtn("mus-home", 880, 98, "HOME", "#e6f2f7", "#173454", () => this.setChannel("home"));
+    drawBtn("mus-prev", 274, 84, "◀ PREV", "#f8d958", "#173454", () => { if (window.__yadenderMusic) window.__yadenderMusic.prev(); });
+    drawBtn("mus-toggle", 366, 118, playing ? "❚❚ PAUSE" : "▶ PLAY", "#c93836", "#ffffff", () => { if (window.__yadenderMusic) window.__yadenderMusic.toggle(); });
+    drawBtn("mus-next", 492, 84, "NEXT ▶", "#f8d958", "#173454", () => { if (window.__yadenderMusic) window.__yadenderMusic.next(); });
+    drawBtn("mus-stop", 584, 110, "⏹ STOP/EXIT", "#7a1f1f", "#ffffff", () => { if (window.__yadenderMusic) window.__yadenderMusic.close(); });
+    drawBtn("mus-spotify", 702, 136, "SPOTIFY ↗", "#2c8f5c", "#ffffff", () => { const btn = document.getElementById("ym-spotify"); if (btn) btn.click(); });
+    drawBtn("mus-home", 846, 110, "HOME", "#e6f2f7", "#173454", () => this.setChannel("home"));
 
     // Playlist panel
     roundRectPath(ctx, 46, 408, 932, 208, 14);
