@@ -1730,3 +1730,17 @@ body.xp-crt-open #modal-backdrop { display: none !important; }
 .crt-xp-close:hover { background: #a52828; }
 #xp-bottom-dock, .bottom-dock { overflow-x: auto; white-space: nowrap; gap: 4px; }
 .dock-link { padding: 6px 9px; font-size: 11px; }
+
+/* YADENDER_KEEP_BE_CSE_2025_SAFE */
+.keep-be-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  padding: 4px 11px !important;
+  border-radius: 999px !important;
+  font-size: 11.5px !important;
+  font-weight: 800 !important;
+  color: #ffffff !important;
+  background: rgba(15, 34, 74, 0.88) !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  margin-top: 4px !important;
+}

@@ -678,3 +678,54 @@ window.__yadenderPlayMusic = () => {
 };
 
 window.__yadenderZoomOut = () => { try { if (typeof zoomOutCRT === "function") zoomOutCRT(); else if (sceneApi && sceneApi.zoomOut) sceneApi.zoomOut(); } catch(e){} };
+
+
+// YADENDER_HUD_CLEANUP_V2 — safe runtime HUD cleanup (keeps 3D scene intact)
+(function () {
+  function cleanupHud() {
+    // 1. Trim role/subtitle line to just "Software Engineer"
+    document.querySelectorAll("div, span, p, h1, h2, h3").forEach((el) => {
+      if (el.closest("#yadender-landing-v2") || el.closest("#crt-xp-overlay") || el.closest(".bottom-dock")) return;
+      const t = (el.textContent || "").trim();
+      if (el.children.length === 0 && (/^Software Engineer\s*[·•|/-]\s*Java/i.test(t) || /Java\s*·\s*Python\s*·\s*SQL\s*·\s*Linux/i.test(t))) {
+        el.textContent = "Software Engineer";
+      }
+    });
+
+    // 2. Keep only B.E. CSE 2025 chip; remove the other 4
+    const keepPat = /B\.E\.\s*CSE\s*2025/i;
+    const removePat = /^(90%\s*NLP\s*Accuracy|300\+\s*RBAC\s*Records|IJSRET\s*Published|Top\s*10\s*Finalist)$/i;
+    let kept = null;
+    document.querySelectorAll("span, div, li, p, button").forEach((el) => {
+      if (el.closest("#yadender-landing-v2") || el.closest("#crt-xp-overlay") || el.closest(".bottom-dock")) return;
+      const t = (el.textContent || "").trim();
+      if (el.children.length === 0 && removePat.test(t)) {
+        el.style.setProperty("display", "none", "important");
+        el.remove();
+      } else if (el.children.length === 0 && keepPat.test(t)) {
+        kept = el;
+      }
+    });
+
+    // 3. Ensure B.E. CSE 2025 chip exists and is visible
+    if (kept) {
+      kept.classList.add("keep-be-chip");
+      kept.style.setProperty("display", "inline-flex", "important");
+      kept.style.setProperty("visibility", "visible", "important");
+      kept.style.setProperty("opacity", "1", "important");
+    } else {
+      const nameEl = Array.from(document.querySelectorAll("div, span, h1, h2")).find((el) => (el.textContent || "").trim() === "YADENDER SINGH");
+      const box = nameEl ? nameEl.parentElement : null;
+      if (box && !box.querySelector(".keep-be-chip")) {
+        const chip = document.createElement("span");
+        chip.className = "keep-be-chip";
+        chip.textContent = "B.E. CSE 2025";
+        box.appendChild(chip);
+      }
+    }
+  }
+  cleanupHud();
+  setTimeout(cleanupHud, 250);
+  setTimeout(cleanupHud, 900);
+  setTimeout(cleanupHud, 1800);
+})();
