@@ -570,8 +570,119 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
   const mx = -0.1;
   const mz = 1.24;
   mouseGroup.position.set(mx, getHillY(mx, mz) + 0.05, mz);
+  mouseGroup.scale.setScalar(1.35);
   mouseGroup.rotation.y = 0.35;
   group.add(mouseGroup);
+
+
+  // YADENDER_MUSIC_PLAYER_PROP — prominent labelled retro cassette/boombox deck
+  const musicDeckGroup = new THREE.Group();
+  const deckBodyMat = new THREE.MeshStandardMaterial({ color: 0x1b365d, roughness: 0.45, metalness: 0.25 });
+  const deckTrimMat = new THREE.MeshStandardMaterial({ color: 0xf8d958, roughness: 0.5 });
+  const deckDarkMat = new THREE.MeshStandardMaterial({ color: 0x0d1b2a, roughness: 0.6 });
+  const deckAccentMat = new THREE.MeshStandardMaterial({ color: 0xc93836, roughness: 0.45 });
+
+  const deckBody = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.38, 0.26), deckBodyMat);
+  deckBody.position.y = 0.19;
+  deckBody.castShadow = true;
+  musicDeckGroup.add(deckBody);
+
+  const deckTopTrim = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.05, 0.28), deckTrimMat);
+  deckTopTrim.position.y = 0.39;
+  musicDeckGroup.add(deckTopTrim);
+
+  // Cassette window
+  const cassetteWindow = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.20, 0.02), deckDarkMat);
+  cassetteWindow.position.set(0, 0.21, 0.135);
+  musicDeckGroup.add(cassetteWindow);
+
+  // Spinning reels
+  const reelMat = new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35 });
+  const reelL = new THREE.Group();
+  const reelR = new THREE.Group();
+  for (const [grp, rx] of [[reelL, -0.11], [reelR, 0.11]]) {
+    const outer = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.025, 16), reelMat);
+    outer.rotation.x = Math.PI / 2;
+    grp.add(outer);
+    for (let k = 0; k < 3; k++) {
+      const spoke = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.11, 0.03), deckDarkMat);
+      spoke.rotation.z = (k * Math.PI) / 3;
+      grp.add(spoke);
+    }
+    grp.position.set(rx, 0.21, 0.148);
+    musicDeckGroup.add(grp);
+  }
+
+  // Play button + LED
+  const playBtn = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.045, 0.035), deckAccentMat);
+  playBtn.position.set(-0.16, 0.07, 0.138);
+  musicDeckGroup.add(playBtn);
+
+  const ledMatDeck = new THREE.MeshStandardMaterial({
+    color: 0x4ade80,
+    emissive: 0x22c55e,
+    emissiveIntensity: 0.6,
+    roughness: 0.3
+  });
+  const ledMesh = new THREE.Mesh(new THREE.SphereGeometry(0.028, 12, 10), ledMatDeck);
+  ledMesh.position.set(0.22, 0.34, 0.145);
+  musicDeckGroup.add(ledMesh);
+
+  // Speaker grille lines
+  for (let i = 0; i < 4; i++) {
+    const grille = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.016, 0.02), deckDarkMat);
+    grille.position.set(0.15, 0.06 + i * 0.032, 0.138);
+    musicDeckGroup.add(grille);
+  }
+
+  // Floating 3D label sprite above the deck
+  const labelCanvas = document.createElement("canvas");
+  labelCanvas.width = 640;
+  labelCanvas.height = 120;
+  const lctx = labelCanvas.getContext("2d");
+  lctx.fillStyle = "#173454";
+  lctx.beginPath();
+  lctx.roundRect(8, 12, 624, 96, 24);
+  lctx.fill();
+  lctx.lineWidth = 6;
+  lctx.strokeStyle = "#c9f05e";
+  lctx.stroke();
+  lctx.fillStyle = "#c9f05e";
+  lctx.font = "800 30px ui-monospace, Menlo, monospace";
+  lctx.textAlign = "center";
+  lctx.textBaseline = "middle";
+  lctx.fillText("♪ TAPE DECK · CLICK TO PLAY", 320, 60);
+  const labelTex = new THREE.CanvasTexture(labelCanvas);
+  labelTex.colorSpace = THREE.SRGBColorSpace;
+  const labelMat = new THREE.SpriteMaterial({ map: labelTex, transparent: true, depthTest: false });
+  const labelSprite = new THREE.Sprite(labelMat);
+  labelSprite.scale.set(1.28, 0.24, 1);
+  labelSprite.position.set(0, 0.72, 0);
+  musicDeckGroup.add(labelSprite);
+
+  // Place prominently in the grass near front-center-left, clear of PY/SQL cubes
+  const mdx = -0.18;
+  const mdz = 1.78;
+  musicDeckGroup.position.set(mdx, getHillY(mdx, mdz) + 0.02, mdz);
+  musicDeckGroup.rotation.y = 0.18;
+  musicDeckGroup.scale.setScalar(1.12);
+  group.add(musicDeckGroup);
+
+  registerInteractive(musicDeckGroup, {
+    type: "music-player",
+    label: "🎵 My Shazam Tracks · Click to Play Music",
+    onClick: () => {
+      if (typeof onSelectChannel === "function") onSelectChannel("music");
+      if (typeof window !== "undefined") {
+        if (window.__yadenderZoomToCRT) window.__yadenderZoomToCRT();
+        if (window.__yadenderMusic && typeof window.__yadenderMusic.play === "function") {
+          window.__yadenderMusic.play();
+        }
+      }
+      spawnSparks(musicDeckGroup.position.clone().add(new THREE.Vector3(0, 0.3, 0)), 0xc9f05e, 10);
+      onToast("▶ Playing My Shazam Tracks — watch the animals dance!", "music");
+    }
+  });
 
   function update(elapsed, dt) {
     const _ms = (typeof window !== "undefined" && window.__yadenderMusicState) || null;
@@ -674,6 +785,16 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
     for (const c of cubeItems) {
       c.cube.position.y = c.baseY + Math.sin(elapsed * (_dancing ? 5.0 : 2.0) + c.phase) * (c.hovered ? 0.09 : (_dancing ? 0.09 * _energy : 0.035));
       c.cube.material.emissiveIntensity = c.hovered ? 0.68 : c.baseEmissive;
+    }
+
+
+    // YADENDER_MUSIC_PLAYER_ANIM
+    if (typeof window !== "undefined" && window.__yadenderMusicState && window.__yadenderMusicState.playing) {
+      reelL.rotation.z -= dt * 4.2;
+      reelR.rotation.z -= dt * 4.2;
+      ledMatDeck.emissiveIntensity = 1.3 + Math.sin(elapsed * 10) * 0.6;
+    } else {
+      ledMatDeck.emissiveIntensity = 0.45 + Math.sin(elapsed * 2.5) * 0.15;
     }
 
     // Update celebration sparks

@@ -120,6 +120,8 @@ initMusicPlayer(crtScreen);
       if (!window.__yadenderMusic.getState().playing) {
         window.__yadenderMusic.play();
       }
+      const lcd = document.getElementById("yadender-music-lcd");
+      if (lcd) lcd.classList.add("visible");
     }
     return res;
   };
@@ -637,4 +639,12 @@ window.__yadenderToast = (msg) => {
   try {
     if (typeof showToast === "function") showToast(msg);
   } catch (e) {}
+};
+
+window.__yadenderPlayMusic = () => {
+  if (window.__yadenderMusic) {
+    window.__yadenderMusic.play();
+    const lcd = document.getElementById("yadender-music-lcd");
+    if (lcd) lcd.classList.add("visible");
+  }
 };

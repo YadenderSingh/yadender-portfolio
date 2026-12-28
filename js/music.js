@@ -688,7 +688,7 @@ function ensureAudio() {
   if (!AudioCtx) return null;
   const ctx = new AudioCtx();
   const master = ctx.createGain();
-  master.gain.value = 0.14;
+  master.gain.value = 0.22;
   master.connect(ctx.destination);
 
   // white noise buffer for snare / hats
@@ -877,12 +877,12 @@ function ensureDom() {
   style.textContent = `
   #yadender-music-lcd {
     position: fixed; left: 18px; bottom: 82px; z-index: 45;
-    width: min(430px, calc(100vw - 36px));
+    width: min(520px, calc(100vw - 32px));
     background: linear-gradient(180deg, #16232a 0%, #0b1419 100%);
     border: 2px solid #3b5560; border-radius: 12px;
     box-shadow: 0 12px 32px rgba(0,0,0,.55), inset 0 1px 0 rgba(255,255,255,.14);
     color: #c9f05e; font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-    padding: 9px 11px 10px; display: none; user-select: none;
+    padding: 12px 14px 13px; display: none; user-select: none;
   }
   #yadender-music-lcd.visible { display: block; }
   .ym-top { display:flex; justify-content:space-between; align-items:center; font-size:10px; letter-spacing:.12em; color:#9ec5a4; text-transform:uppercase; margin-bottom:5px; }
@@ -890,7 +890,7 @@ function ensureDom() {
   .ym-lcd-window { background:#0b1b16; border:1px solid #2c473e; border-radius:6px; padding:6px 8px; overflow:hidden; box-shadow: inset 0 2px 8px rgba(0,0,0,.65); }
   .ym-now { font-size:11px; color:#8fe3c0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:3px; }
   .ym-marquee-wrap { overflow:hidden; white-space:nowrap; position:relative; }
-  .ym-marquee { display:inline-block; white-space:nowrap; font-size:12px; font-weight:700; color:#c9f05e; animation: ym-scroll 18s linear infinite; }
+  .ym-marquee { display:inline-block; white-space:nowrap; font-size:14px; font-weight:800; color:#c9f05e; animation: ym-scroll 18s linear infinite; }
   @keyframes ym-scroll { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
   .ym-progress { height:6px; background:#122820; border-radius:4px; margin-top:7px; overflow:hidden; }
   .ym-progress > i { display:block; height:100%; width:0%; background:linear-gradient(90deg,#c9f05e,#4ade80); }
@@ -1005,9 +1005,17 @@ function updateDomTick() {
 function play() {
   const ctx = ensureAudio();
   if (ctx && ctx.state === "suspended") ctx.resume().catch(() => {});
+  // YADENDER_IMMEDIATE_AUDIO: audible instant confirmation + reliable scheduler start
+  if (ctx && state.masterGain) {
+    const t0 = ctx.currentTime + 0.01;
+    playKick(t0);
+    playTone(220, "triangle", t0 + 0.02, 0.12, 0.18, 1600);
+    playTone(329.63, "triangle", t0 + 0.06, 0.14, 0.16, 2200);
+    playTone(440, "sine", t0 + 0.10, 0.16, 0.14, 2400);
+  }
   if (state.masterGain && ctx) {
     state.masterGain.gain.cancelScheduledValues(ctx.currentTime);
-    state.masterGain.gain.setTargetAtTime(0.14, ctx.currentTime, 0.03);
+    state.masterGain.gain.setTargetAtTime(0.22, ctx.currentTime, 0.03);
   }
   if (!state.playing) {
     state.playing = true;
