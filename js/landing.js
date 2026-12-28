@@ -248,6 +248,52 @@ function injectLandingCSS() {
     display: flex; justify-content: space-between; align-items: center;
     margin-top: 12px; font-size: 11px; color: #9dc0e6; gap: 8px;
   }
+
+  /* YL_CORNER_BOX_CSS */
+  .yl-stage, .yl-foot, .yl-bubble, .yl-dog-row, .yl-input-row { display: none !important; }
+  .yl-corner-box {
+    position: fixed; right: 18px; bottom: 18px; z-index: 86;
+    pointer-events: auto;
+    width: min(290px, calc(100vw - 36px));
+    background: rgba(8, 20, 44, 0.36);
+    border: 1px solid rgba(255, 255, 255, 0.30);
+    border-radius: 14px;
+    padding: 12px 14px;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    color: #f1f7ff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  }
+  .yl-corner-title {
+    font-size: 12px; font-weight: 800; color: #fff7d6;
+    margin-bottom: 8px; letter-spacing: .02em;
+  }
+  .yl-corner-row { display: flex; gap: 6px; align-items: center; }
+  .yl-corner-input {
+    flex: 1; min-width: 0;
+    background: rgba(5, 14, 32, 0.68);
+    border: 1.5px solid rgba(125, 211, 252, 0.55);
+    border-radius: 9px;
+    padding: 8px 10px;
+    color: #fff;
+    font-family: inherit;
+    font-size: 12.5px;
+    outline: none;
+  }
+  .yl-corner-input:focus { border-color: #c9f05e; box-shadow: 0 0 0 2px rgba(201,240,94,0.22); }
+  .yl-corner-enter {
+    background: linear-gradient(135deg, #dbff62, #4ade80);
+    color: #07180c; border: none; border-radius: 9px;
+    padding: 8px 14px;
+    font-family: inherit; font-size: 12.5px; font-weight: 900;
+    cursor: pointer; white-space: nowrap;
+  }
+  .yl-corner-enter:hover { filter: brightness(1.05); }
+  .yl-corner-note {
+    margin-top: 7px; font-size: 10px; color: #a9c7ea;
+  }
+
   @media (max-width: 640px) {
     .yl-stage { padding: 14px; }
     .yl-dog-avatar { width: 40px; height: 40px; flex-basis: 40px; font-size: 22px; }
@@ -345,72 +391,69 @@ function mountLanding() {
       </div>
     </div>
 
-    <div class="yl-stage" id="yl-stage">
-      <div class="yl-dog-row">
-        <div class="yl-dog-avatar">🐶</div>
-        <div class="yl-bubble" id="yl-bubble">
-          <b>BISCUIT THE DOG:</b> “Woof! Who are you? Tell me your name — the birds and the cat are waiting to cheer for you for coming here!”
-        </div>
+    <div class="yl-corner-box" id="yl-corner-box">
+      <div class="yl-corner-title" id="yl-corner-title">Woof! Who are you?</div>
+      <div class="yl-corner-row">
+        <input class="yl-corner-input" id="yl-name-input" type="text" maxlength="30" placeholder="Your name" autocomplete="off" />
+        <button class="yl-corner-enter" id="yl-enter-btn">Enter</button>
       </div>
-      <div class="yl-input-row">
-        <input class="yl-input" id="yl-name-input" type="text" maxlength="30" placeholder="Type your name here..." autocomplete="off" />
-        <button class="yl-btn-cheer" id="yl-cheer-btn">Say Hi 🎉</button>
-        <button class="yl-btn-enter" id="yl-enter-btn">Enter Portfolio →</button>
-      </div>
-      <div class="yl-foot">
-        <span id="yl-status">Move your mouse to look around the hill · Click animals to say hi</span>
-        <span>🎸 Fast Car (Top 10 Acoustic Classic)</span>
-      </div>
+      <div class="yl-corner-note" id="yl-corner-note">Visit will be tracked locally</div>
     </div>
   `;
   document.body.appendChild(root);
 
   const input = root.querySelector("#yl-name-input");
-  const bubble = root.querySelector("#yl-bubble");
-  const status = root.querySelector("#yl-status");
-  const cheerBtn = root.querySelector("#yl-cheer-btn");
   const enterBtn = root.querySelector("#yl-enter-btn");
   const audioBtn = root.querySelector("#yl-audio-toggle");
   const skipBtn = root.querySelector("#yl-skip");
+  const titleEl = root.querySelector("#yl-corner-title");
+  const noteEl = root.querySelector("#yl-corner-note");
 
-  const prev = (() => { try { return sessionStorage.getItem(NAME_KEY) || ""; } catch (e) { return ""; } })();
-  if (prev) input.value = prev;
+  let prevName = "";
+  let alreadyVisited = false;
+  try {
+    prevName = localStorage.getItem("yadenderVisitorName") || sessionStorage.getItem("yadenderVisitorName") || "";
+    alreadyVisited = localStorage.getItem("yadenderVisited") === "true";
+  } catch (e) {}
+  if (prevName) input.value = prevName;
+  if (alreadyVisited) {
+    noteEl.textContent = prevName ? `Previously watched ✓ (${prevName})` : "Watched before ✓";
+  }
 
   function refreshAudioLabel() {
     audioBtn.textContent = userMuted ? "♪ FAST CAR: OFF" : "♪ FAST CAR: ON";
   }
 
-  function cheer(nameRaw) {
-    const name = (nameRaw || "").trim() || "Engineer";
-    cheerDone = true;
-    try { sessionStorage.setItem(NAME_KEY, name); } catch (e) {}
-    window.__yadenderDogGreeting = `Welcome, ${name}! 🎉`;
-    window.__yadenderCheerUntil = performance.now() + 6500;
-    bubble.innerHTML = `<b>BISCUIT & THE CREW:</b> “WELCOME, <b>${name.replace(/[<>&]/g, "")}</b>! We’re cheering for you for visiting! Look at the birds, the cat and Biscuit dancing just for you!” 🎉`;
-    status.textContent = `🎉 Cheering for ${name}! Ready to explore the full 3D portfolio.`;
-    cheerFlourish();
-    if (window.__yadenderCheerPulse) window.__yadenderCheerPulse();
-  }
-
   function enterPortfolio() {
-    const name = (input.value || "").trim();
-    if (name && !cheerDone) {
-      try { sessionStorage.setItem(NAME_KEY, name); } catch (e) {}
-    }
+    const name = (input.value || "").trim() || prevName || "Visitor";
+    const nowIso = new Date().toISOString();
+    try {
+      localStorage.setItem("yadenderVisitorName", name);
+      localStorage.setItem("yadenderVisited", "true");
+      localStorage.setItem("yadenderVisitedAt", nowIso);
+      sessionStorage.setItem("yadenderVisitorName", name);
+      sessionStorage.setItem("yadenderVisited", "true");
+    } catch (e) {}
+    window.__yadenderVisitRecord = { name, visitedAt: nowIso };
+    window.__yadenderDogGreeting = `Welcome, ${name}! 🎉`;
+    window.__yadenderCheerUntil = performance.now() + 2400;
+    titleEl.textContent = `Welcome, ${name}!`;
+    noteEl.textContent = `Watched tracked ✓ · ${new Date().toLocaleTimeString()}`;
+    cheerFlourish();
+
     window.__yadenderLanding = false;
-    window.__yadenderCheerUntil = 0;
     stopAcoustic();
     root.classList.add("fade-out");
-    setTimeout(() => { root.style.display = "none"; }, 480);
-    showOldHudAfterLanding();
+    setTimeout(() => {
+      root.style.display = "none";
+      showOldHudAfterLanding();
+    }, 460);
   }
 
-  cheerBtn.addEventListener("click", () => cheer(input.value));
   input.addEventListener("keydown", (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
-      if (!cheerDone) cheer(input.value);
-      else enterPortfolio();
+      enterPortfolio();
     }
   });
   enterBtn.addEventListener("click", enterPortfolio);
@@ -423,7 +466,7 @@ function mountLanding() {
     refreshAudioLabel();
   });
 
-  // Aggressive acoustic autoplay + immediate unlock on mouse move/hover/touch/click/key
+  // Autoplay Fast Car acoustic as soon as landing opens / on any movement
   const kickAudio = () => {
     if (!userMuted && window.__yadenderLanding !== false) {
       startAcoustic();
@@ -434,7 +477,6 @@ function mountLanding() {
     window.addEventListener(ev, kickAudio, { passive: true });
     document.addEventListener(ev, kickAudio, { passive: true });
   });
-  // Try immediately on mount & via interval until running
   kickAudio();
   const unlockTimer = setInterval(() => {
     if (window.__yadenderLanding === false) { clearInterval(unlockTimer); return; }

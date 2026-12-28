@@ -973,11 +973,11 @@ function getInteractiveMeta(obj) {
           if (!o.userData || !o.userData.isDogBubble) o.visible = false;
         }
       });
-      const lx = Math.sin(elapsed * 0.24) * 0.18;
-      const ly = 1.78 + Math.sin(elapsed * 0.45) * 0.035;
-      const lz = 9.2;
+      const lx = Math.sin(elapsed * 0.24) * 0.16;
+      const ly = 1.50 + Math.sin(elapsed * 0.45) * 0.025;
+      const lz = 7.55;
       camera.position.lerp(new THREE.Vector3(lx, ly, lz), Math.min(1, dt * 3.0));
-      camera.lookAt(0, 1.25, 1.35);
+      camera.lookAt(0, 0.86, 1.38);
     } else {
       heroGroup.visible = true;
       camera.position.set(cx, cy, cz);
