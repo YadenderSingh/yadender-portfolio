@@ -796,6 +796,345 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
 
   // Ensure perched bird stays visible on landing by reparenting a small helper? Keep hidden with CRT on landing.
 
+
+  // =====================================================================
+  // YADENDER_LANDING_EXTRA: more hill characters + flowers + diverse sky birds
+  // =====================================================================
+  const extraHillChars = [];
+  const extraSkyBirds = [];
+  const landingFlowers = [];
+
+  // --- Helper: create Bunny ---
+  function createBunny(x, z, rotY = 0.2) {
+    const g = new THREE.Group();
+    const fur = new THREE.MeshStandardMaterial({ color: 0xf8f7f4, roughness: 0.78 });
+    const pink = new THREE.MeshStandardMaterial({ color: 0xffa6c1, roughness: 0.55 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1a1f29, roughness: 0.25 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.15, 14, 12), fur);
+    body.scale.set(0.95, 1.05, 1.15);
+    body.position.y = 0.19;
+    body.castShadow = true;
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.115, 14, 12), fur);
+    head.position.set(0, 0.35, 0.06);
+    g.add(head);
+    // Long ears
+    for (const sx of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.CapsuleGeometry(0.03, 0.14, 6, 10), fur);
+      ear.position.set(sx * 0.05, 0.50, 0.02);
+      ear.rotation.z = sx * -0.12;
+      g.add(ear);
+      const inner = new THREE.Mesh(new THREE.CapsuleGeometry(0.016, 0.10, 5, 8), pink);
+      inner.position.set(sx * 0.05, 0.50, 0.032);
+      inner.rotation.z = sx * -0.12;
+      g.add(inner);
+    }
+    // Eyes & nose
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), dark);
+      eye.position.set(sx * 0.048, 0.37, 0.15);
+      g.add(eye);
+    }
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 8), pink);
+    nose.position.set(0, 0.33, 0.172);
+    g.add(nose);
+    // Tail puff
+    const tail = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), fur);
+    tail.position.set(0, 0.17, -0.18);
+    g.add(tail);
+    // Feet
+    for (const sx of [-1, 1]) {
+      const foot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 8), fur);
+      foot.scale.set(1.1, 0.55, 1.4);
+      foot.position.set(sx * 0.08, 0.03, 0.05);
+      g.add(foot);
+    }
+    const y = getHillY(x, z);
+    g.position.set(x, y, z);
+    g.rotation.y = rotY;
+    g.userData.keepOnLanding = true;
+    g.userData.isExtraHillChar = true;
+    group.add(g);
+    extraHillChars.push({ group: g, baseY: y, kind: "bunny", phase: Math.random() * 6.28 });
+    return g;
+  }
+
+  // --- Helper: create Chick/Duckling ---
+  function createChick(x, z, rotY = -0.2) {
+    const g = new THREE.Group();
+    const yellow = new THREE.MeshStandardMaterial({ color: 0xffd43b, roughness: 0.65 });
+    const orange = new THREE.MeshStandardMaterial({ color: 0xff8a00, roughness: 0.5 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1f242d, roughness: 0.25 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 12), yellow);
+    body.scale.set(1.0, 0.92, 1.08);
+    body.position.y = 0.15;
+    body.castShadow = true;
+    g.add(body);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.10, 12, 10), yellow);
+    head.position.set(0, 0.30, 0.04);
+    g.add(head);
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.07, 8), orange);
+    beak.rotation.x = Math.PI / 2;
+    beak.position.set(0, 0.29, 0.14);
+    g.add(beak);
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.018, 8, 8), dark);
+      eye.position.set(sx * 0.042, 0.325, 0.12);
+      g.add(eye);
+      const wing = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), yellow);
+      wing.scale.set(0.6, 0.8, 1.2);
+      wing.position.set(sx * 0.135, 0.16, 0);
+      g.add(wing);
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, 0.07), orange);
+      foot.position.set(sx * 0.055, 0.02, 0.02);
+      g.add(foot);
+    }
+    const y = getHillY(x, z);
+    g.position.set(x, y, z);
+    g.rotation.y = rotY;
+    g.userData.keepOnLanding = true;
+    g.userData.isExtraHillChar = true;
+    group.add(g);
+    extraHillChars.push({ group: g, baseY: y, kind: "chick", phase: Math.random() * 6.28 });
+    return g;
+  }
+
+  // --- Helper: create Little Fox ---
+  function createFox(x, z, rotY = 0.35) {
+    const g = new THREE.Group();
+    const orange = new THREE.MeshStandardMaterial({ color: 0xe85d04, roughness: 0.72 });
+    const cream = new THREE.MeshStandardMaterial({ color: 0xfff4e6, roughness: 0.78 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1c2028, roughness: 0.25 });
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), orange);
+    body.scale.set(0.95, 0.85, 1.35);
+    body.position.y = 0.22;
+    body.castShadow = true;
+    g.add(body);
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.11, 10, 8), cream);
+    chest.scale.set(0.85, 0.8, 1.0);
+    chest.position.set(0, 0.19, 0.12);
+    g.add(chest);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.12, 14, 12), orange);
+    head.scale.set(1.05, 0.92, 1.0);
+    head.position.set(0, 0.38, 0.14);
+    g.add(head);
+    const snout = new THREE.Mesh(new THREE.ConeGeometry(0.06, 0.13, 8), cream);
+    snout.rotation.x = Math.PI / 2;
+    snout.position.set(0, 0.35, 0.26);
+    g.add(snout);
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 8), dark);
+    nose.position.set(0, 0.35, 0.33);
+    g.add(nose);
+    for (const sx of [-1, 1]) {
+      const ear = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.14, 4), orange);
+      ear.position.set(sx * 0.075, 0.50, 0.10);
+      ear.rotation.y = Math.PI / 4;
+      g.add(ear);
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), dark);
+      eye.position.set(sx * 0.055, 0.41, 0.24);
+      g.add(eye);
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.15, 8), orange);
+      leg.position.set(sx * 0.09, 0.085, 0.14);
+      g.add(leg);
+      const backLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.03, 0.15, 8), orange);
+      backLeg.position.set(sx * 0.09, 0.085, -0.12);
+      g.add(backLeg);
+    }
+    // Fluffy tail with white tip
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.32, 10), orange);
+    tail.rotation.x = -1.05;
+    tail.position.set(0, 0.28, -0.28);
+    g.add(tail);
+    const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), cream);
+    tailTip.position.set(0, 0.36, -0.42);
+    g.add(tailTip);
+    const y = getHillY(x, z);
+    g.position.set(x, y, z);
+    g.rotation.y = rotY;
+    g.userData.keepOnLanding = true;
+    g.userData.isExtraHillChar = true;
+    group.add(g);
+    extraHillChars.push({ group: g, baseY: y, kind: "fox", phase: Math.random() * 6.28 });
+    return g;
+  }
+
+  // --- Helper: create Turtle ---
+  function createTurtle(x, z, rotY = -0.3) {
+    const g = new THREE.Group();
+    const shellMat = new THREE.MeshStandardMaterial({ color: 0x2d6a4f, roughness: 0.65 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0x74c69d, roughness: 0.7 });
+    const dark = new THREE.MeshStandardMaterial({ color: 0x1b222c, roughness: 0.25 });
+    const shell = new THREE.Mesh(new THREE.SphereGeometry(0.13, 14, 10, 0, Math.PI * 2, 0, Math.PI / 2), shellMat);
+    shell.scale.set(1.2, 0.85, 1.3);
+    shell.position.y = 0.10;
+    shell.castShadow = true;
+    g.add(shell);
+    const under = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.12, 0.04, 12), skinMat);
+    under.scale.set(1.2, 1, 1.3);
+    under.position.y = 0.09;
+    g.add(under);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), skinMat);
+    head.position.set(0, 0.14, 0.19);
+    g.add(head);
+    for (const sx of [-1, 1]) {
+      const eye = new THREE.Mesh(new THREE.SphereGeometry(0.016, 6, 6), dark);
+      eye.position.set(sx * 0.032, 0.16, 0.24);
+      g.add(eye);
+    }
+    for (const [lx, lz] of [[-0.1, 0.11], [0.1, 0.11], [-0.1, -0.11], [0.1, -0.11]]) {
+      const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.032, 0.07, 8), skinMat);
+      leg.position.set(lx, 0.045, lz);
+      g.add(leg);
+    }
+    const y = getHillY(x, z);
+    g.position.set(x, y, z);
+    g.rotation.y = rotY;
+    g.userData.keepOnLanding = true;
+    g.userData.isExtraHillChar = true;
+    group.add(g);
+    extraHillChars.push({ group: g, baseY: y, kind: "turtle", phase: Math.random() * 6.28 });
+    return g;
+  }
+
+  // Place extra hill characters cleanly between/flanking existing Cat (-0.95) & Dog (0.95) and Birds (-1.78, 0.02, 1.82)
+  createFox(-1.38, 1.50, 0.45);
+  createBunny(-0.48, 1.60, 0.15);
+  createChick(0.48, 1.62, -0.15);
+  createTurtle(1.38, 1.50, -0.35);
+
+  // --- Helper: Custom diverse flying birds ---
+  function createFlyingBirdType(type, x, z, rotY, scale = 1) {
+    const g = new THREE.Group();
+    let bodyColor = 0x38bdf8, bellyColor = 0xe0f2fe, wingColor = 0x0284c7;
+    if (type === "cardinal") { bodyColor = 0xef4444; bellyColor = 0xfee2e2; wingColor = 0xb91c1c; }
+    else if (type === "dove") { bodyColor = 0xf8fafc; bellyColor = 0xe2e8f0; wingColor = 0xcbd5e1; }
+    else if (type === "parrot") { bodyColor = 0x22c55e; bellyColor = 0xfef08a; wingColor = 0x15803d; }
+    else if (type === "bluejay") { bodyColor = 0x2563eb; bellyColor = 0xdbeafe; wingColor = 0x1e40af; }
+    else if (type === "swallow") { bodyColor = 0x1e293b; bellyColor = 0xf8fafc; wingColor = 0x334155; }
+
+    const bodyMat = new THREE.MeshStandardMaterial({ color: bodyColor, roughness: 0.55 });
+    const bellyMat = new THREE.MeshStandardMaterial({ color: bellyColor, roughness: 0.6 });
+    const wingMat = new THREE.MeshStandardMaterial({ color: wingColor, roughness: 0.55 });
+    const beakMat = new THREE.MeshStandardMaterial({ color: type === "dove" || type === "swallow" ? 0x475569 : 0xf59e0b, roughness: 0.4 });
+
+    const bodyLen = type === "swallow" ? 0.28 : (type === "dove" ? 0.22 : 0.2);
+    const body = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 10), bodyMat);
+    body.scale.set(0.85, 0.78, bodyLen / 0.16);
+    g.add(body);
+
+    const belly = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 8), bellyMat);
+    belly.scale.set(0.85, 0.55, 1.2);
+    belly.position.set(0, -0.04, 0.04);
+    g.add(belly);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.085, 10, 10), bodyMat);
+    head.position.set(0, 0.05, 0.16);
+    g.add(head);
+
+    const beak = new THREE.Mesh(new THREE.ConeGeometry(0.03, 0.09, 8), beakMat);
+    beak.rotation.x = Math.PI / 2;
+    beak.position.set(0, 0.04, 0.25);
+    g.add(beak);
+
+    // Crest for bluejay/cardinal
+    if (type === "bluejay" || type === "cardinal") {
+      const crest = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.10, 6), wingMat);
+      crest.position.set(0, 0.13, 0.14);
+      crest.rotation.x = -0.35;
+      g.add(crest);
+    }
+
+    // Different wings
+    const wingSpan = type === "dove" ? 0.28 : (type === "swallow" ? 0.26 : 0.22);
+    const wingLPivot = new THREE.Group();
+    wingLPivot.position.set(-0.09, 0.05, 0);
+    const wingL = new THREE.Mesh(new THREE.BoxGeometry(wingSpan, 0.018, 0.14), wingMat);
+    wingL.position.set(-wingSpan / 2, 0, 0);
+    wingL.rotation.z = 0.12;
+    wingLPivot.add(wingL);
+    g.add(wingLPivot);
+
+    const wingRPivot = new THREE.Group();
+    wingRPivot.position.set(0.09, 0.05, 0);
+    const wingR = new THREE.Mesh(new THREE.BoxGeometry(wingSpan, 0.018, 0.14), wingMat);
+    wingR.position.set(wingSpan / 2, 0, 0);
+    wingR.rotation.z = -0.12;
+    wingRPivot.add(wingR);
+    g.add(wingRPivot);
+
+    // Forked/long tail for swallow/parrot
+    const tailLen = type === "swallow" ? 0.22 : (type === "parrot" ? 0.20 : 0.12);
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(type === "swallow" ? 0.045 : 0.06, tailLen, 6), wingMat);
+    tail.rotation.x = Math.PI / 2;
+    tail.position.set(0, 0.01, -0.16);
+    g.add(tail);
+
+    const y = (type === "dove" || type === "parrot") ? 2.85 : 2.45;
+    g.position.set(x, y, z);
+    g.rotation.y = rotY;
+    g.scale.setScalar(scale);
+    g.userData.keepOnLanding = true;
+    group.add(g);
+    return { group: g, wingLPivot, wingRPivot, type, cx: x, cy: y, cz: z };
+  }
+
+  // Add 5 different flying birds in the visible sky
+  const flyingDefs = [
+    { type: "swallow", x: -1.7, y: 2.55, z: 0.3, rotY: 0.4, scale: 1.15, rx: 2.8, rz: 1.2, speed: 0.65, phase: 0.2 },
+    { type: "cardinal", x: 1.6, y: 2.45, z: 0.4, rotY: -0.5, scale: 1.05, rx: 2.4, rz: 1.1, speed: 0.75, phase: 1.8 },
+    { type: "dove", x: -0.6, y: 2.95, z: -0.4, rotY: 0.1, scale: 1.25, rx: 3.1, rz: 1.5, speed: 0.5, phase: 3.1 },
+    { type: "parrot", x: 0.8, y: 2.70, z: 0.1, rotY: -0.2, scale: 1.0, rx: 2.2, rz: 1.0, speed: 0.8, phase: 4.2 },
+    { type: "bluejay", x: -2.2, y: 2.80, z: -0.2, rotY: 0.6, scale: 1.05, rx: 3.4, rz: 1.3, speed: 0.58, phase: 5.0 }
+  ];
+  for (const fd of flyingDefs) {
+    const fb = createFlyingBirdType(fd.type, fd.x, fd.z, fd.rotY, fd.scale);
+    extraSkyBirds.push({ ...fb, ...fd });
+  }
+
+  // --- Add colorful flowers on hill, low and away from character spots ---
+  const flowerColors = [0xff6b9d, 0xffd166, 0xffffff, 0xc084fc, 0xfb7185, 0x60a5fa, 0xf97316];
+  function addFlowerCluster(cx, cz, count = 3) {
+    for (let i = 0; i < count; i++) {
+      const ox = (Math.random() - 0.5) * 0.28;
+      const oz = (Math.random() - 0.5) * 0.24;
+      const fx = cx + ox;
+      const fz = cz + oz;
+      const fy = getHillY(fx, fz);
+      const col = flowerColors[Math.floor(Math.random() * flowerColors.length)];
+      const stemH = 0.07 + Math.random() * 0.05;
+      const fl = new THREE.Group();
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.006, 0.008, stemH, 5), new THREE.MeshStandardMaterial({ color: 0x22c55e, roughness: 0.7 }));
+      stem.position.y = stemH / 2;
+      fl.add(stem);
+      const petalMat = new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 });
+      const centerMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.5 });
+      for (let p = 0; p < 5; p++) {
+        const petal = new THREE.Mesh(new THREE.SphereGeometry(0.022, 6, 6), petalMat);
+        const ang = (p / 5) * Math.PI * 2;
+        petal.scale.set(1.3, 0.55, 1.0);
+        petal.position.set(Math.cos(ang) * 0.024, stemH + 0.008, Math.sin(ang) * 0.024);
+        fl.add(petal);
+      }
+      const center = new THREE.Mesh(new THREE.SphereGeometry(0.014, 6, 6), centerMat);
+      center.position.y = stemH + 0.014;
+      fl.add(center);
+      fl.position.set(fx, fy, fz);
+      fl.userData.isFlower = true;
+      fl.userData.keepOnLanding = true;
+      group.add(fl);
+      landingFlowers.push({ mesh: fl, baseY: fy, phase: Math.random() * 6.28 });
+    }
+  }
+
+  // Scatter flowers along hill edges/background so characters stay clearly visible
+  const flowerSpots = [
+    [-2.15, 1.32], [-2.0, 1.65], [-1.55, 1.18], [-1.1, 1.28],
+    [-0.55, 1.26], [-0.15, 1.24], [0.3, 1.27], [0.75, 1.25],
+    [1.2, 1.28], [1.62, 1.18], [2.02, 1.36], [2.18, 1.68],
+    [-1.9, 1.95], [-0.8, 1.92], [0.85, 1.92], [1.9, 1.96]
+  ];
+  for (const [fx, fz] of flowerSpots) addFlowerCluster(fx, fz, 2);
+
   function update(elapsed, dt) {
     const _ms = (typeof window !== "undefined" && window.__yadenderMusicState) || null;
     const _cheering = typeof window !== "undefined" && Date.now() < (window.__yadenderCheerUntil || 0);
@@ -848,7 +1187,7 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
     if (typeof group !== "undefined" && group && Array.isArray(group.children)) {
       for (const ch of group.children) {
         if (!ch) continue;
-        const keepOnLanding = (ch === catGroup) || (ch === dogGroup) || _birdParents.has(ch);
+        const keepOnLanding = (ch === catGroup) || (ch === dogGroup) || _birdParents.has(ch) || (ch.userData && (ch.userData.keepOnLanding || ch.userData.isFlower || ch.userData.isExtraHillChar));
         if (_landingNow) {
           if (!ch.userData.__ylOrigVisibleSet) {
             ch.userData.__ylOrigVisible = ch.visible;
@@ -995,6 +1334,41 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
       ledMatDeck.emissiveIntensity = 1.3 + Math.sin(elapsed * 10) * 0.6;
     } else {
       ledMatDeck.emissiveIntensity = 0.45 + Math.sin(elapsed * 2.5) * 0.15;
+    }
+
+
+    // YADENDER_LANDING_EXTRA_ANIM: animate extra hill chars, flowers, diverse sky birds
+    for (const eh of extraHillChars) {
+      if (!eh.group) continue;
+      const hop = _dancing ? Math.abs(Math.sin(elapsed * 7.0 + eh.phase)) * 0.07 * _energy : 0;
+      eh.group.position.y = eh.baseY + hop;
+      if (eh.kind === "bunny") {
+        eh.group.rotation.z = _dancing ? Math.sin(elapsed * 7.0 + eh.phase) * 0.10 * _energy : 0;
+        eh.group.position.y += _dancing ? Math.abs(Math.sin(elapsed * 9.0 + eh.phase)) * 0.04 : 0;
+      } else if (eh.kind === "chick") {
+        eh.group.rotation.z = _dancing ? Math.sin(elapsed * 8.5 + eh.phase) * 0.12 * _energy : 0;
+      } else if (eh.kind === "fox") {
+        eh.group.rotation.y = (eh.baseRot || 0.35) + (_dancing ? Math.sin(elapsed * 5.5 + eh.phase) * 0.22 * _energy : 0);
+      }
+    }
+    for (const fl of landingFlowers) {
+      if (!fl.mesh) continue;
+      fl.mesh.rotation.z = Math.sin(elapsed * 2.2 + fl.phase) * 0.10;
+    }
+    for (const fb of extraSkyBirds) {
+      if (!fb.group) continue;
+      const t = elapsed * (fb.speed || 0.65) + (fb.phase || 0);
+      const x = Math.cos(t) * fb.rx;
+      const z = fb.cz + Math.sin(t) * fb.rz;
+      const y = fb.cy + Math.sin(t * 1.8) * 0.22 + (_dancing ? Math.sin(elapsed * 7.5 + fb.phase) * 0.12 * _energy : 0);
+      const dx = -Math.sin(t) * fb.rx * fb.speed;
+      const dz = Math.cos(t) * fb.rz * fb.speed;
+      fb.group.position.set(x, y, z);
+      fb.group.rotation.y = Math.atan2(dx, dz);
+      fb.group.rotation.z = _dancing ? Math.sin(elapsed * 6 + fb.phase) * 0.14 * _energy : 0;
+      const flap = Math.sin(elapsed * (fb.type === "swallow" ? 15 : 11) + fb.phase) * 0.62;
+      if (fb.wingLPivot) fb.wingLPivot.rotation.z = flap;
+      if (fb.wingRPivot) fb.wingRPivot.rotation.z = -flap;
     }
 
     // Update celebration sparks

@@ -392,7 +392,7 @@ function mountLanding() {
     </div>
 
     <div class="yl-corner-box" id="yl-corner-box">
-      <div class="yl-corner-title" id="yl-corner-title">Woof! Who are you?</div>
+      <div class="yl-corner-title" id="yl-corner-title" style="display:none"></div>
       <div class="yl-corner-row">
         <input class="yl-corner-input" id="yl-name-input" type="text" maxlength="30" placeholder="Your name" autocomplete="off" />
         <button class="yl-corner-enter" id="yl-enter-btn">Enter</button>
@@ -437,7 +437,7 @@ function mountLanding() {
     window.__yadenderVisitRecord = { name, visitedAt: nowIso };
     window.__yadenderDogGreeting = `Welcome, ${name}! 🎉`;
     window.__yadenderCheerUntil = performance.now() + 2400;
-    titleEl.textContent = `Welcome, ${name}!`;
+    if (titleEl) titleEl.textContent = `Welcome, ${name}!`;
     noteEl.textContent = `Watched tracked ✓ · ${new Date().toLocaleTimeString()}`;
     cheerFlourish();
 
