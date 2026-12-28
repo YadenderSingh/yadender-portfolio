@@ -269,7 +269,10 @@ function injectLandingCSS() {
     font-size: 12px; font-weight: 800; color: #fff7d6;
     margin-bottom: 8px; letter-spacing: .02em;
   }
-  .yl-corner-row { display: flex; gap: 6px; align-items: center; }
+  /* YL_CORNER_V2_CSS */
+  .yl-corner-row { display: flex; flex-direction: column; gap: 7px; align-items: stretch; }
+  .yl-corner-enter { width: 100%; padding: 9px 14px; font-size: 13px; }
+  .yl-corner-err { color: #ff9b9b !important; font-weight: 700; }
   .yl-corner-input {
     flex: 1; min-width: 0;
     background: rgba(5, 14, 32, 0.68);
@@ -378,6 +381,7 @@ function mountLanding() {
   injectLandingCSS();
   document.body.classList.add('yl-landing-active');
   hideOldHudDuringLanding();
+  window.__yadenderLanding = true;
   if (document.getElementById("yadender-landing-v2")) return;
 
   const root = document.createElement("div");
@@ -387,58 +391,75 @@ function mountLanding() {
       <div class="yl-brand">YADENDER SINGH · SOFTWARE ENGINEER</div>
       <div class="yl-top-actions">
         <button class="yl-pill-btn" id="yl-audio-toggle" title="Toggle acoustic guitar">♪ FAST CAR: ON</button>
-        <button class="yl-pill-btn" id="yl-skip" title="Skip to portfolio">Skip Intro →</button>
       </div>
     </div>
 
     <div class="yl-corner-box" id="yl-corner-box">
-      <div class="yl-corner-title" id="yl-corner-title" style="display:none"></div>
       <div class="yl-corner-row">
-        <input class="yl-corner-input" id="yl-name-input" type="text" maxlength="30" placeholder="Your name" autocomplete="off" />
+        <input class="yl-corner-input" id="yl-name-input" type="text" maxlength="30" placeholder="Your name *" autocomplete="off" />
+        <input class="yl-corner-input" id="yl-email-input" type="email" maxlength="60" placeholder="Your email ID *" autocomplete="off" />
         <button class="yl-corner-enter" id="yl-enter-btn">Enter</button>
       </div>
-      <div class="yl-corner-note" id="yl-corner-note">Visit will be tracked locally</div>
+      <div class="yl-corner-note" id="yl-corner-note">Name + valid email required to enter</div>
     </div>
   `;
   document.body.appendChild(root);
 
-  const input = root.querySelector("#yl-name-input");
+  const nameInput = root.querySelector("#yl-name-input");
+  const emailInput = root.querySelector("#yl-email-input");
   const enterBtn = root.querySelector("#yl-enter-btn");
   const audioBtn = root.querySelector("#yl-audio-toggle");
-  const skipBtn = root.querySelector("#yl-skip");
-  const titleEl = root.querySelector("#yl-corner-title");
   const noteEl = root.querySelector("#yl-corner-note");
 
-  let prevName = "";
-  let alreadyVisited = false;
+  let prevName = "", prevEmail = "";
   try {
     prevName = localStorage.getItem("yadenderVisitorName") || sessionStorage.getItem("yadenderVisitorName") || "";
-    alreadyVisited = localStorage.getItem("yadenderVisited") === "true";
+    prevEmail = localStorage.getItem("yadenderVisitorEmail") || sessionStorage.getItem("yadenderVisitorEmail") || "";
   } catch (e) {}
-  if (prevName) input.value = prevName;
-  if (alreadyVisited) {
-    noteEl.textContent = prevName ? `Previously watched ✓ (${prevName})` : "Watched before ✓";
+  if (prevName) nameInput.value = prevName;
+  if (prevEmail) emailInput.value = prevEmail;
+  if (prevName && prevEmail) {
+    noteEl.textContent = "Saved ✓ — press Enter to continue";
   }
 
   function refreshAudioLabel() {
     audioBtn.textContent = userMuted ? "♪ FAST CAR: OFF" : "♪ FAST CAR: ON";
   }
 
+  function isValidEmail(v) {
+    return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/i.test(String(v || "").trim());
+  }
+
   function enterPortfolio() {
-    const name = (input.value || "").trim() || prevName || "Visitor";
+    const name = (nameInput.value || "").trim();
+    const email = (emailInput.value || "").trim();
+    if (!name) {
+      noteEl.classList.add("yl-corner-err");
+      noteEl.textContent = "Please enter your name to enter.";
+      nameInput.focus();
+      return;
+    }
+    if (!isValidEmail(email)) {
+      noteEl.classList.add("yl-corner-err");
+      noteEl.textContent = "Please enter a valid email ID (e.g. name@domain.com).";
+      emailInput.focus();
+      return;
+    }
+    noteEl.classList.remove("yl-corner-err");
     const nowIso = new Date().toISOString();
     try {
       localStorage.setItem("yadenderVisitorName", name);
+      localStorage.setItem("yadenderVisitorEmail", email);
       localStorage.setItem("yadenderVisited", "true");
       localStorage.setItem("yadenderVisitedAt", nowIso);
       sessionStorage.setItem("yadenderVisitorName", name);
+      sessionStorage.setItem("yadenderVisitorEmail", email);
       sessionStorage.setItem("yadenderVisited", "true");
     } catch (e) {}
-    window.__yadenderVisitRecord = { name, visitedAt: nowIso };
+    window.__yadenderVisitRecord = { name, email, visitedAt: nowIso };
     window.__yadenderDogGreeting = `Welcome, ${name}! 🎉`;
     window.__yadenderCheerUntil = performance.now() + 2400;
-    if (titleEl) titleEl.textContent = `Welcome, ${name}!`;
-    noteEl.textContent = `Watched tracked ✓ · ${new Date().toLocaleTimeString()}`;
+    noteEl.textContent = `Welcome, ${name} ✓`;
     cheerFlourish();
 
     window.__yadenderLanding = false;
@@ -450,14 +471,15 @@ function mountLanding() {
     }, 460);
   }
 
-  input.addEventListener("keydown", (e) => {
+  const onEnterKey = (e) => {
     if (e.key === "Enter") {
       e.preventDefault();
       enterPortfolio();
     }
-  });
+  };
+  nameInput.addEventListener("keydown", onEnterKey);
+  emailInput.addEventListener("keydown", onEnterKey);
   enterBtn.addEventListener("click", enterPortfolio);
-  skipBtn.addEventListener("click", enterPortfolio);
 
   audioBtn.addEventListener("click", () => {
     userMuted = !userMuted;
@@ -466,7 +488,7 @@ function mountLanding() {
     refreshAudioLabel();
   });
 
-  // Autoplay Fast Car acoustic as soon as landing opens / on any movement
+  // Autoplay Fast Car acoustic on any move/hover/touch/key
   const kickAudio = () => {
     if (!userMuted && window.__yadenderLanding !== false) {
       startAcoustic();

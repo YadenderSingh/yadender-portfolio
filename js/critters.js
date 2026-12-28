@@ -1069,7 +1069,7 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
     tail.position.set(0, 0.01, -0.16);
     g.add(tail);
 
-    const y = (type === "dove" || type === "parrot") ? 2.85 : 2.45;
+    const y = (type === "dove" || type === "parrot") ? 2.05 : 1.85;
     g.position.set(x, y, z);
     g.rotation.y = rotY;
     g.scale.setScalar(scale);
@@ -1080,11 +1080,11 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
 
   // Add 5 different flying birds in the visible sky
   const flyingDefs = [
-    { type: "swallow", x: -1.7, y: 2.55, z: 0.3, rotY: 0.4, scale: 1.15, rx: 2.8, rz: 1.2, speed: 0.65, phase: 0.2 },
-    { type: "cardinal", x: 1.6, y: 2.45, z: 0.4, rotY: -0.5, scale: 1.05, rx: 2.4, rz: 1.1, speed: 0.75, phase: 1.8 },
-    { type: "dove", x: -0.6, y: 2.95, z: -0.4, rotY: 0.1, scale: 1.25, rx: 3.1, rz: 1.5, speed: 0.5, phase: 3.1 },
-    { type: "parrot", x: 0.8, y: 2.70, z: 0.1, rotY: -0.2, scale: 1.0, rx: 2.2, rz: 1.0, speed: 0.8, phase: 4.2 },
-    { type: "bluejay", x: -2.2, y: 2.80, z: -0.2, rotY: 0.6, scale: 1.05, rx: 3.4, rz: 1.3, speed: 0.58, phase: 5.0 }
+    { type: "swallow", x: -1.7, y: 1.88, z: 0.3, rotY: 0.4, scale: 1.15, rx: 2.8, rz: 1.2, speed: 0.65, phase: 0.2 },
+    { type: "cardinal", x: 1.6, y: 1.82, z: 0.4, rotY: -0.5, scale: 1.05, rx: 2.4, rz: 1.1, speed: 0.75, phase: 1.8 },
+    { type: "dove", x: -0.6, y: 2.08, z: -0.4, rotY: 0.1, scale: 1.25, rx: 3.1, rz: 1.5, speed: 0.5, phase: 3.1 },
+    { type: "parrot", x: 0.8, y: 1.95, z: 0.1, rotY: -0.2, scale: 1.0, rx: 2.2, rz: 1.0, speed: 0.8, phase: 4.2 },
+    { type: "bluejay", x: -2.2, y: 1.98, z: -0.2, rotY: 0.6, scale: 1.05, rx: 3.4, rz: 1.3, speed: 0.58, phase: 5.0 }
   ];
   for (const fd of flyingDefs) {
     const fb = createFlyingBirdType(fd.type, fd.x, fd.z, fd.rotY, fd.scale);
@@ -1139,6 +1139,58 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
     const _ms = (typeof window !== "undefined" && window.__yadenderMusicState) || null;
     const _cheering = typeof window !== "undefined" && Date.now() < (window.__yadenderCheerUntil || 0);
     const _landingNow = typeof window !== "undefined" && window.__yadenderLanding !== false;
+    // YADENDER_LANDING_VISIBILITY_CONTROL: hide Tape Deck/cubes/books on landing; keep animals+flowers+sky birds on landing AND main page
+    {
+      const _allowedOnLanding = new Set();
+      if (typeof catGroup !== "undefined" && catGroup) _allowedOnLanding.add(catGroup);
+      if (typeof dogGroup !== "undefined" && dogGroup) _allowedOnLanding.add(dogGroup);
+      if (typeof animatedBirds !== "undefined") {
+        for (const b of animatedBirds) {
+          if (b && b.bird) {
+            _allowedOnLanding.add(b.bird);
+            if (b.bird.parent) _allowedOnLanding.add(b.bird.parent);
+          }
+        }
+      }
+      if (typeof extraHillChars !== "undefined") {
+        for (const eh of extraHillChars) if (eh && eh.group) _allowedOnLanding.add(eh.group);
+      }
+      if (typeof landingFlowers !== "undefined") {
+        for (const fl of landingFlowers) if (fl && fl.mesh) _allowedOnLanding.add(fl.mesh);
+      }
+      if (typeof extraSkyBirds !== "undefined") {
+        for (const fb of extraSkyBirds) if (fb && fb.group) _allowedOnLanding.add(fb.group);
+      }
+
+      // Tape deck & props explicit visibility
+      if (typeof musicDeckGroup !== "undefined" && musicDeckGroup) {
+        musicDeckGroup.visible = !_landingNow;
+        musicDeckGroup.traverse((o) => { if (o && o.isSprite) o.visible = !_landingNow; });
+      }
+      if (typeof cubeItems !== "undefined") {
+        for (const c of cubeItems) if (c && c.cube) c.cube.visible = !_landingNow;
+      }
+      if (typeof orb !== "undefined" && orb) orb.visible = !_landingNow;
+      if (typeof mouseGroup !== "undefined" && mouseGroup) mouseGroup.visible = !_landingNow;
+
+      // Traverse critters group children
+      if (typeof group !== "undefined" && group && Array.isArray(group.children)) {
+        for (const ch of group.children) {
+          if (!ch) continue;
+          if (_landingNow) {
+            if (!ch.userData.__ylOrigVisSet) {
+              ch.userData.__ylOrigVis = ch.visible;
+              ch.userData.__ylOrigVisSet = true;
+            }
+            ch.visible = _allowedOnLanding.has(ch);
+          } else {
+            // On main page: show original props + keep extra chars/birds/flowers visible
+            ch.visible = true;
+            delete ch.userData.__ylOrigVisSet;
+          }
+        }
+      }
+    }
     const _dancing = !!(_ms && _ms.playing) || _cheering || _landingNow;
     const _beat = _dancing ? (_ms && _ms.beat ? _ms.beat : 0.65) : 0;
     const _energy = _dancing ? (_cheering || _landingNow ? 1.0 : (_ms.energy || 0.85)) : 0;
@@ -1248,7 +1300,7 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
         const skyScale = _landingNow ? 0.82 : 1.0;
         const x = Math.cos(t) * (b.rx || 3.2) * skyScale;
         const z = (b.cz || 0.5) + Math.sin(t) * (b.rz || 1.8) * skyScale;
-        const baseSkyY = _landingNow ? 2.55 : (b.cy || 3.0);
+        const baseSkyY = _landingNow ? 1.92 : (b.cy || 3.0);
         const y = baseSkyY + Math.sin(t * 2) * 0.32 + (_dancing ? Math.sin(elapsed * 7 + b.offset) * 0.18 * _energy : 0);
         const dx = -Math.sin(t) * b.rx * b.speed;
         const dz = Math.cos(t) * b.rz * b.speed;
@@ -1360,7 +1412,7 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
       const t = elapsed * (fb.speed || 0.65) + (fb.phase || 0);
       const x = Math.cos(t) * fb.rx;
       const z = fb.cz + Math.sin(t) * fb.rz;
-      const y = fb.cy + Math.sin(t * 1.8) * 0.22 + (_dancing ? Math.sin(elapsed * 7.5 + fb.phase) * 0.12 * _energy : 0);
+      const y = fb.cy + Math.sin(t * 1.8) * 0.14 + (_dancing ? Math.sin(elapsed * 7.5 + fb.phase) * 0.12 * _energy : 0);
       const dx = -Math.sin(t) * fb.rx * fb.speed;
       const dz = Math.cos(t) * fb.rz * fb.speed;
       fb.group.position.set(x, y, z);
