@@ -729,3 +729,59 @@ window.__yadenderZoomOut = () => { try { if (typeof zoomOutCRT === "function") z
   setTimeout(cleanupHud, 900);
   setTimeout(cleanupHud, 1800);
 })();
+
+// YADENDER_ENSURE_ROLE_LINE — make sure "Software Engineer" shows under YADENDER SINGH cleanly
+(function () {
+  function ensureRoleLine() {
+    const skip = (el) => el.closest("#yadender-landing-v2") || el.closest("#crt-xp-overlay") || el.closest(".bottom-dock") || el.closest("#yadender-music-lcd");
+
+    // Find the name element "YADENDER SINGH" in the top-left HUD
+    const all = Array.from(document.querySelectorAll("div, span, h1, h2, h3, p"));
+    const nameEl = all.find((el) => {
+      if (skip(el)) return false;
+      const t = (el.textContent || "").trim();
+      return /^YADENDER\s+SINGH$/i.test(t);
+    });
+    if (!nameEl) return;
+
+    const hud = nameEl.parentElement;
+    if (!hud) return;
+
+    // Check if a visible "Software Engineer" role element already exists in the HUD
+    const existing = Array.from(hud.querySelectorAll("div, span, p")).find((el) => {
+      if (el === nameEl) return false;
+      const t = (el.textContent || "").trim();
+      return /^Software Engineer$/i.test(t) || /^Software Engineer\b/i.test(t) && t.length < 40;
+    });
+
+    if (existing) {
+      existing.classList.add("hud-role");
+      existing.style.setProperty("display", "block", "important");
+      existing.style.setProperty("visibility", "visible", "important");
+      existing.style.setProperty("opacity", "1", "important");
+      existing.style.setProperty("font-size", "13px", "important");
+      existing.style.setProperty("font-weight", "700", "important");
+      existing.style.setProperty("color", "#dbeafe", "important");
+    } else {
+      const role = document.createElement("div");
+      role.className = "hud-role";
+      role.textContent = "Software Engineer";
+      role.style.cssText = "display:block !important;visibility:visible !important;opacity:1 !important;font-size:13px !important;font-weight:700 !important;color:#dbeafe !important;line-height:1.3 !important;margin-top:2px !important;";
+      nameEl.insertAdjacentElement("afterend", role);
+    }
+
+    // Remove empty gap elements inside HUD
+    Array.from(hud.children).forEach((ch) => {
+      if (ch === nameEl) return;
+      const t = (ch.textContent || "").trim();
+      if (!t && ch.children.length === 0) {
+        ch.style.setProperty("display", "none", "important");
+      }
+    });
+  }
+
+  ensureRoleLine();
+  setTimeout(ensureRoleLine, 200);
+  setTimeout(ensureRoleLine, 600);
+  setTimeout(ensureRoleLine, 1200);
+})();
