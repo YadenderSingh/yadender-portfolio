@@ -17,6 +17,7 @@ import {
 } from "./data.js";
 import { evaluateRbac } from "./demos.js";
 import { CrtScreen } from "./screen.js";
+import { initMusicPlayer } from "./music.js";
 import { isWebGLAvailable, createPortfolioScene } from "./scene.js";
 
 // DOM references
@@ -109,6 +110,21 @@ const crtScreen = new CrtScreen(offscreenCanvas, {
   onDownloadResume: downloadResume,
   onCopyEmail: copyEmail
 });
+window.__yadenderCrtScreen = crtScreen;
+initMusicPlayer(crtScreen);
+(function () {
+  const _origSetChannel = crtScreen.setChannel.bind(crtScreen);
+  crtScreen.setChannel = function (id, opts) {
+    const res = _origSetChannel(id, opts);
+    if (String(id || "").toLowerCase() === "music" && window.__yadenderMusic) {
+      if (!window.__yadenderMusic.getState().playing) {
+        window.__yadenderMusic.play();
+      }
+    }
+    return res;
+  };
+})();
+
 
 // Build proof chips
 PROFILE.heroProofChips.forEach((chip) => {
@@ -476,6 +492,10 @@ window.addEventListener("keydown", (e) => {
     if (sceneApi) sceneApi.triggerDialSpin();
     return;
   }
+  if (e.key.toLowerCase() === "m") {
+    if (window.__yadenderMusic) window.__yadenderMusic.toggle();
+    return;
+  }
   if (e.key.toLowerCase() === "p") {
     crtScreen.togglePower();
     if (sceneApi) sceneApi.triggerRedPress();
@@ -604,3 +624,17 @@ window.addEventListener("beforeunload", () => {
   if (sceneApi) sceneApi.dispose();
   if (fallbackRaf) cancelAnimationFrame(fallbackRaf);
 });
+
+
+// Yadender music/TV globals
+window.__yadenderZoomToCRT = () => {
+  try {
+    if (typeof zoomToCRT === "function") zoomToCRT();
+    else if (sceneApi && typeof sceneApi.zoomToScreen === "function") sceneApi.zoomToScreen();
+  } catch (e) {}
+};
+window.__yadenderToast = (msg) => {
+  try {
+    if (typeof showToast === "function") showToast(msg);
+  } catch (e) {}
+};

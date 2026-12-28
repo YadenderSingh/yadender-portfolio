@@ -195,7 +195,8 @@ export const CHANNELS = [
   { id: "nlp", code: "CH-04", label: "NLP" },
   { id: "recsys", code: "CH-05", label: "RECSYS" },
   { id: "experience", code: "CH-06", label: "EXP/EDU" },
-  { id: "resume", code: "CH-07", label: "RESUME" }
+  { id: "resume", code: "CH-07", label: "RESUME" },
+  { id: "music", code: "CH-08", label: "MUSIC" }
 ];
 
 // RBAC matrix for interactive CH-03 Lab

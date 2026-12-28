@@ -574,6 +574,11 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
   group.add(mouseGroup);
 
   function update(elapsed, dt) {
+    const _ms = (typeof window !== "undefined" && window.__yadenderMusicState) || null;
+    const _dancing = !!(_ms && _ms.playing);
+    const _beat = _dancing ? (_ms.beat || 0) : 0;
+    const _energy = _dancing ? (_ms.energy || 0.85) : 0;
+
     // Animate birds
     for (const b of animatedBirds) {
       b.phase += dt;
@@ -582,53 +587,73 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
       }
 
       if (b.mode === "perch") {
-        const hop = b.chirpTimer > 0 ? Math.abs(Math.sin(b.chirpTimer * 18)) * 0.24 : 0;
+        const danceHop = _dancing ? Math.abs(Math.sin(elapsed * 7.2 + b.phase)) * 0.16 * _energy : 0;
+        const hop = (b.chirpTimer > 0 ? Math.abs(Math.sin(b.chirpTimer * 18)) * 0.24 : 0) + danceHop;
         b.bird.position.y = b.baseY + hop;
-        b.head.rotation.x = Math.sin(elapsed * 2.4) * 0.14 - (b.chirpTimer > 0 ? 0.25 : 0);
-        b.head.rotation.y = Math.sin(elapsed * 1.1) * 0.28;
-        const flap = b.chirpTimer > 0 ? Math.sin(b.chirpTimer * 26) * 0.65 : 0.06;
+        b.bird.rotation.z = _dancing ? Math.sin(elapsed * 6.5 + b.phase) * 0.14 * _energy : 0;
+        b.bird.rotation.y = -0.35 + (_dancing ? Math.sin(elapsed * 6.0 + b.phase) * 0.45 * _energy : 0);
+        b.head.rotation.x = Math.sin(elapsed * 2.4) * 0.14 - (b.chirpTimer > 0 ? 0.25 : 0) + (_dancing ? Math.sin(elapsed * 9.5 + b.phase) * 0.18 * _energy : 0);
+        b.head.rotation.y = Math.sin(elapsed * 1.1) * 0.28 + (_dancing ? Math.sin(elapsed * 7.5 + b.phase) * 0.45 * _energy : 0);
+        const flap = (b.chirpTimer > 0 ? Math.sin(b.chirpTimer * 26) * 0.65 : 0.06) + (_dancing ? Math.sin(elapsed * 14 + b.phase) * 0.55 * _energy : 0);
         b.wingLPivot.rotation.z = flap;
         b.wingRPivot.rotation.z = -flap;
       } else if (b.mode === "ground") {
         const peck = Math.max(0, Math.sin(elapsed * 1.7 + b.phase)) > 0.86;
-        const hop = b.chirpTimer > 0
+        const danceHop = _dancing ? Math.abs(Math.sin(elapsed * 7.5 + b.phase)) * 0.20 * _energy : 0;
+        const hop = (b.chirpTimer > 0
           ? Math.abs(Math.sin(b.chirpTimer * 16)) * 0.26
-          : Math.max(0, Math.sin(elapsed * 3.1 + b.phase)) * 0.05;
+          : Math.max(0, Math.sin(elapsed * 3.1 + b.phase)) * 0.05) + danceHop;
         b.bird.position.y = b.baseY + hop;
-        b.bird.rotation.y = b.baseRot + Math.sin(elapsed * 0.9 + b.phase) * 0.28;
+        b.bird.rotation.y = b.baseRot + Math.sin(elapsed * 0.9 + b.phase) * 0.28 + (_dancing ? Math.sin(elapsed * 5.5 + b.phase) * 0.65 * _energy : 0);
+        b.bird.rotation.z = _dancing ? Math.sin(elapsed * 8 + b.phase) * 0.15 * _energy : 0;
         b.head.rotation.x = peck ? 0.55 : 0.05;
-        const flap = b.chirpTimer > 0 ? Math.sin(b.chirpTimer * 24) * 0.72 : 0.05;
+        b.head.rotation.z = _dancing ? Math.sin(elapsed * 9 + b.phase) * 0.2 * _energy : 0;
+        const flap = (b.chirpTimer > 0 ? Math.sin(b.chirpTimer * 24) * 0.72 : 0.05) + (_dancing ? Math.sin(elapsed * 15 + b.phase) * 0.6 * _energy : 0);
         b.wingLPivot.rotation.z = flap;
         b.wingRPivot.rotation.z = -flap;
       } else if (b.mode === "sky") {
         const t = elapsed * b.speed + b.offset;
         const x = Math.cos(t) * b.rx;
         const z = b.cz + Math.sin(t) * b.rz;
-        const y = b.cy + Math.sin(t * 2) * 0.45;
+        const y = b.cy + Math.sin(t * 2) * 0.45 + (_dancing ? Math.sin(elapsed * 7 + b.offset) * 0.22 * _energy : 0);
         const dx = -Math.sin(t) * b.rx * b.speed;
         const dz = Math.cos(t) * b.rz * b.speed;
         b.bird.position.set(x, y, z);
         b.bird.rotation.y = Math.atan2(dx, dz);
-        const flap = Math.sin(elapsed * 7.8 + b.offset) * 0.72;
+        b.bird.rotation.z = _dancing ? Math.sin(elapsed * 6 + b.offset) * 0.18 * _energy : 0;
+        const flapSpeed = _dancing ? 14.5 : 7.8;
+        const flap = Math.sin(elapsed * flapSpeed + b.offset) * (_dancing ? 0.92 : 0.72);
         b.wingLPivot.rotation.z = flap;
         b.wingRPivot.rotation.z = -flap;
       }
     }
 
-    // Animate cat breathing, stretching, and tail twitch
+    // Animate cat breathing, stretching, and tail twitch (+ dancing when music plays)
+    if (catGroup.userData.baseY === undefined) catGroup.userData.baseY = catGroup.position.y;
+    if (catGroup.userData.baseRotZ === undefined) catGroup.userData.baseRotZ = catGroup.rotation.z || 0;
+    if (catGroup.userData.baseRotY === undefined) catGroup.userData.baseRotY = catGroup.rotation.y || 0;
     if (catState.wakeTimer > 0) {
       catState.wakeTimer = Math.max(0, catState.wakeTimer - dt);
     }
-    const catAwake = catState.wakeTimer > 0 || catState.hover;
-    const breath = 1 + Math.sin(elapsed * 2.1) * 0.03;
+    const catAwake = catState.wakeTimer > 0 || catState.hover || _dancing;
+    const breath = 1 + Math.sin(elapsed * (_dancing ? 5.5 : 2.1)) * 0.03;
     catBody.scale.set(1.25, (catAwake ? 0.84 : 0.72) * breath, 1.0);
-    catHeadPivot.position.y = catAwake ? 0.34 + Math.sin(elapsed * 4.2) * 0.02 : 0.24;
-    catHeadPivot.rotation.z = catAwake ? Math.sin(elapsed * 3.1) * 0.12 : 0.22;
-    catTailPivot.rotation.y = Math.sin(elapsed * (catAwake ? 7.5 : 1.4)) * (catAwake ? 0.35 : 0.1);
+    catHeadPivot.position.y = catAwake ? 0.34 + Math.sin(elapsed * (_dancing ? 9.5 : 4.2)) * 0.02 : 0.24;
+    catHeadPivot.rotation.z = catAwake ? Math.sin(elapsed * (_dancing ? 8.5 : 3.1)) * (_dancing ? 0.22 : 0.12) : 0.22;
+    catTailPivot.rotation.y = Math.sin(elapsed * (catAwake ? (_dancing ? 15 : 7.5) : 1.4)) * (catAwake ? (_dancing ? 0.55 : 0.35) : 0.1);
+    if (_dancing) {
+      catGroup.position.y = catGroup.userData.baseY + Math.abs(Math.sin(elapsed * 6.5)) * 0.16 * _energy + _beat * 0.06;
+      catGroup.rotation.z = catGroup.userData.baseRotZ + Math.sin(elapsed * 6.5) * 0.12 * _energy;
+      catGroup.rotation.y = catGroup.userData.baseRotY + Math.sin(elapsed * 3.25) * 0.25 * _energy;
+    } else {
+      catGroup.position.y = catGroup.userData.baseY;
+      catGroup.rotation.z = catGroup.userData.baseRotZ;
+      catGroup.rotation.y = catGroup.userData.baseRotY;
+    }
 
-    // Animate dog wagging & excited fetch hop
-    const wagSpeed = dogState.hopTimer > 0 ? 18 : 7.5;
-    dogTailPivot.rotation.y = Math.sin(elapsed * wagSpeed) * 0.42;
+    // Animate dog wagging & excited fetch hop (+ dancing when music plays)
+    const wagSpeed = dogState.hopTimer > 0 ? 18 : (_dancing ? 16 : 7.5);
+    dogTailPivot.rotation.y = Math.sin(elapsed * wagSpeed) * (_dancing ? 0.62 : 0.42);
     if (dogState.hopTimer > 0) {
       dogState.hopTimer = Math.max(0, dogState.hopTimer - dt);
       const t = 1 - dogState.hopTimer / 1.5;
@@ -637,15 +662,17 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
       orb.position.y = orbBaseY + Math.abs(Math.sin(t * Math.PI * 2.5)) * 0.42;
     } else {
       dogGroup.position.x = dogX;
-      dogGroup.position.y = dogY;
-      orb.position.y = orbBaseY + Math.sin(elapsed * 2.2) * 0.06;
+      dogGroup.position.y = dogY + (_dancing ? Math.abs(Math.sin(elapsed * 7.5)) * 0.20 * _energy + _beat * 0.06 : 0);
+      dogGroup.rotation.y = _dancing ? Math.sin(elapsed * 3.75) * 0.28 * _energy : 0;
+      dogGroup.rotation.z = _dancing ? Math.sin(elapsed * 7.5) * 0.10 * _energy : 0;
+      orb.position.y = orbBaseY + Math.sin(elapsed * (_dancing ? 6.5 : 2.2)) * (_dancing ? 0.16 : 0.06);
     }
     orb.rotation.y = elapsed * 1.1;
     orb.rotation.x = elapsed * 0.6;
 
     // Float glowing skill cubes subtly
     for (const c of cubeItems) {
-      c.cube.position.y = c.baseY + Math.sin(elapsed * 2.0 + c.phase) * (c.hovered ? 0.09 : 0.035);
+      c.cube.position.y = c.baseY + Math.sin(elapsed * (_dancing ? 5.0 : 2.0) + c.phase) * (c.hovered ? 0.09 : (_dancing ? 0.09 * _energy : 0.035));
       c.cube.material.emissiveIntensity = c.hovered ? 0.68 : c.baseEmissive;
     }
 

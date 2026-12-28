@@ -27,6 +27,7 @@ const SHORT_TABS = [
   { id: "nlp", label: "NLP" },
   { id: "recsys", label: "REC" },
   { id: "experience", label: "EXP" },
+  { id: "music", label: "MUSIC" },
   { id: "resume", label: "CV" }
 ];
 
@@ -383,7 +384,7 @@ export class CrtScreen {
     ctx.textAlign = "right";
     ctx.fillStyle = "#9fd1f5";
     ctx.font = "16px 'SFMono-Regular', Menlo, Consolas, monospace";
-    ctx.fillText("CLICK TABS · SIDE DIAL = NEXT CH · KEYS 1-7", W - 26, H - 22);
+    ctx.fillText(`CLICK TABS · SIDE DIAL = NEXT CH · KEYS 1-${CHANNELS.length}`, W - 26, H - 22);
   }
 
   drawBoot(ctx) {
@@ -1092,6 +1093,255 @@ export class CrtScreen {
     this.drawFooterStatus(ctx);
   }
 
+
+  drawMusic(ctx) {
+    this.drawGridBackground(ctx, "#7bc7dc", "rgba(255,255,255,0.28)");
+    this.drawTopBar(ctx);
+
+    const W = 1024;
+    const ms = (typeof window !== "undefined" && window.__yadenderMusicState) || {
+      playing: false,
+      trackIndex: 0,
+      title: "Free Your Mind",
+      artists: "Prospa, Cloonee, Sybil",
+      progress: 0,
+      elapsed: 0,
+      duration: 30,
+      beat: 0,
+      energy: 0,
+      tracks: [{ title: "Free Your Mind", artists: "Prospa, Cloonee, Sybil", ms: 201700 }]
+    };
+    const tracks = Array.isArray(ms.tracks) && ms.tracks.length ? ms.tracks : [{ title: "Free Your Mind", artists: "Prospa, Cloonee, Sybil", ms: 201700 }];
+    const curIdx = Math.max(0, Math.min(tracks.length - 1, Number(ms.trackIndex) || 0));
+    const tr = tracks[curIdx] || tracks[0];
+    const playing = !!ms.playing;
+    const energy = Math.max(0.15, Number(ms.energy) || 0.5);
+    const t = (typeof performance !== "undefined" ? performance.now() : Date.now()) / 1000;
+
+    // Header title
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#173454";
+    ctx.font = "800 30px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
+    ctx.fillText("MY SHAZAM TRACKS // YADENDER SINGH", 46, 158);
+
+    // Retro badge right
+    roundRectPath(ctx, 790, 126, 188, 38, 10);
+    ctx.fillStyle = "#173454";
+    ctx.fill();
+    ctx.fillStyle = "#c9f05e";
+    ctx.font = "800 14px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("RETRO TAPE DECK · CH-08", 884, 151);
+
+    // Now playing card
+    roundRectPath(ctx, 46, 188, 932, 206, 16);
+    ctx.fillStyle = "rgba(246, 252, 254, 0.94)";
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "#173454";
+    ctx.stroke();
+
+    // Spinning cassette illustration
+    const cx = 76;
+    const cy = 218;
+    const cw = 178;
+    const ch = 108;
+    roundRectPath(ctx, cx, cy, cw, ch, 10);
+    ctx.fillStyle = "#1d3557";
+    ctx.fill();
+    ctx.strokeStyle = "#0e2238";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    // cassette label
+    roundRectPath(ctx, cx + 18, cy + 16, cw - 36, 42, 6);
+    ctx.fillStyle = "#f8d958";
+    ctx.fill();
+    ctx.fillStyle = "#173454";
+    ctx.font = "800 11px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("MY SHAZAM", cx + cw / 2, cy + 34);
+    ctx.font = "700 9px ui-monospace, monospace";
+    ctx.fillText("RETRO MIX TAPE", cx + cw / 2, cy + 48);
+
+    // Two spinning reels
+    const reelSpin = t * (playing ? 4.5 : 0.4);
+    for (const side of [-1, 1]) {
+      const rx = cx + cw / 2 + side * 44;
+      const ry = cy + 76;
+      ctx.save();
+      ctx.translate(rx, ry);
+      ctx.rotate(reelSpin * side);
+      ctx.beginPath();
+      ctx.arc(0, 0, 16, 0, Math.PI * 2);
+      ctx.fillStyle = "#0b1928";
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = "#c9f05e";
+      ctx.stroke();
+      for (let k = 0; k < 3; k++) {
+        ctx.rotate((Math.PI * 2) / 3);
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.lineTo(11, 0);
+        ctx.strokeStyle = "#9bd6e8";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(0, 0, 4, 0, Math.PI * 2);
+      ctx.fillStyle = "#c9f05e";
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // Track text
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#c93836";
+    ctx.font = "800 13px ui-monospace, monospace";
+    ctx.fillText(playing ? "▶️ NOW PLAYING · 30s RETRO PREVIEW" : "❚❚ PAUSED · PRESS PLAY", 278, 218);
+
+    ctx.fillStyle = "#173454";
+    ctx.font = "800 27px ui-monospace, SFMono-Regular, Menlo, monospace";
+    const titleStr = String(tr.title || "Unknown Track").slice(0, 34);
+    ctx.fillText(titleStr, 278, 252);
+
+    ctx.fillStyle = "#355577";
+    ctx.font = "600 16px ui-monospace, monospace";
+    ctx.fillText(String(tr.artists || "").slice(0, 46), 278, 278);
+
+    // Progress bar
+    const prog = Math.max(0, Math.min(1, Number(ms.progress) || 0));
+    roundRectPath(ctx, 278, 302, 410, 12, 6);
+    ctx.fillStyle = "#cfe3ec";
+    ctx.fill();
+    roundRectPath(ctx, 278, 302, Math.max(8, 410 * prog), 12, 6);
+    ctx.fillStyle = "#c93836";
+    ctx.fill();
+    ctx.fillStyle = "#173454";
+    ctx.font = "700 12px ui-monospace, monospace";
+    const fmt = (sec) => {
+      const s = Math.max(0, Math.floor(Number(sec) || 0));
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    };
+    ctx.fillText(`${fmt(ms.elapsed)} / ${fmt(ms.duration || 30)}`, 698, 314);
+
+    // Equalizer bars right side
+    const eqX = 790;
+    for (let i = 0; i < 14; i++) {
+      const phase = t * 5.2 + i * 0.7;
+      const amp = playing ? (0.25 + 0.75 * Math.abs(Math.sin(phase)) * energy) : 0.12;
+      const bh = Math.max(5, Math.round(52 * amp));
+      roundRectPath(ctx, eqX + i * 11, 268 - bh, 7, bh, 2);
+      ctx.fillStyle = i % 3 === 0 ? "#c93836" : (i % 3 === 1 ? "#173454" : "#2c8f5c");
+      ctx.fill();
+    }
+
+    // Controls row inside card
+    const ctrlY = 342;
+    const btnH = 38;
+    const drawBtn = (id, x, w, label, bg, fg, fn) => {
+      roundRectPath(ctx, x, ctrlY, w, btnH, 8);
+      ctx.fillStyle = bg;
+      ctx.fill();
+      ctx.strokeStyle = "#173454";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+      ctx.fillStyle = fg;
+      ctx.font = "800 14px ui-monospace, monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(label, x + w / 2, ctrlY + 24);
+      this.addHit(id, x, ctrlY, w, btnH, label, fn);
+    };
+
+    drawBtn("mus-prev", 278, 112, "◀️ PREV", "#f8d958", "#173454", () => {
+      if (window.__yadenderMusic) window.__yadenderMusic.prev();
+    });
+    drawBtn("mus-toggle", 402, 172, playing ? "❚❚ PAUSE" : "▶️ PLAY TAPE", "#c93836", "#ffffff", () => {
+      if (window.__yadenderMusic) window.__yadenderMusic.toggle();
+    });
+    drawBtn("mus-next", 586, 112, "NEXT ▶️", "#f8d958", "#173454", () => {
+      if (window.__yadenderMusic) window.__yadenderMusic.next();
+    });
+    drawBtn("mus-spotify", 710, 158, "SPOTIFY PLAYLIST ↗️", "#2c8f5c", "#ffffff", () => {
+      const btn = document.getElementById("ym-spotify");
+      if (btn) btn.click();
+    });
+    drawBtn("mus-home", 880, 98, "HOME", "#e6f2f7", "#173454", () => this.setChannel("home"));
+
+    // Playlist panel
+    roundRectPath(ctx, 46, 408, 932, 208, 14);
+    ctx.fillStyle = "rgba(240, 249, 252, 0.90)";
+    ctx.fill();
+    ctx.strokeStyle = "#173454";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#173454";
+    ctx.font = "800 15px ui-monospace, monospace";
+    ctx.fillText(`PLAYLIST · ${tracks.length} TRACKS · MY SHAZAM TRACKS`, 64, 436);
+    ctx.textAlign = "right";
+    ctx.font = "700 13px ui-monospace, monospace";
+    ctx.fillStyle = "#355577";
+    ctx.fillText(`TRACK ${curIdx + 1}/${tracks.length}`, 958, 436);
+
+    const visibleCount = 5;
+    let start = Math.max(0, curIdx - 2);
+    if (start + visibleCount > tracks.length) start = Math.max(0, tracks.length - visibleCount);
+    const rowH = 33;
+    for (let r = 0; r < visibleCount; r++) {
+      const idx = start + r;
+      if (idx >= tracks.length) break;
+      const item = tracks[idx];
+      const ry = 448 + r * rowH;
+      const active = idx === curIdx;
+      if (active) {
+        roundRectPath(ctx, 60, ry, 904, rowH - 4, 7);
+        ctx.fillStyle = "rgba(201, 56, 54, 0.16)";
+        ctx.fill();
+      }
+      ctx.textAlign = "left";
+      ctx.fillStyle = active ? "#c93836" : "#173454";
+      ctx.font = active ? "800 14px ui-monospace, monospace" : "600 14px ui-monospace, monospace";
+      const label = `${String(idx + 1).padStart(2, "0")}. ${item.title} — ${item.artists}`;
+      ctx.fillText(label.slice(0, 88), 74, ry + 21);
+
+      ctx.textAlign = "right";
+      ctx.fillStyle = active ? "#c93836" : "#355577";
+      ctx.font = "700 12px ui-monospace, monospace";
+      ctx.fillText(fmt((item.ms || 0) / 1000), 948, ry + 21);
+
+      this.addHit(`mus-row-${idx}`, 60, ry, 904, rowH - 4, `Play ${item.title}`, () => {
+        if (window.__yadenderMusic) window.__yadenderMusic.playIndex(idx, true);
+      });
+    }
+
+    // Retro marquee ticker bar
+    roundRectPath(ctx, 46, 626, 932, 38, 8);
+    ctx.fillStyle = "#173454";
+    ctx.fill();
+    ctx.save();
+    roundRectPath(ctx, 46, 626, 932, 38, 8);
+    ctx.clip();
+    const slogan = [
+      "KEEP BUILDING · SHIP CLEAN CODE",
+      "DEBUG + LEARN · SYSTEMS + AI",
+      "JAVA · PYTHON · SQL · LINUX · NLP · ML",
+      "MY SHAZAM TRACKS · YADENDER SINGH"
+    ][curIdx % 4];
+    const ticker = `★ ${slogan} ★ NOW PLAYING: ${tr.title} — ${tr.artists} ★ RETRO CRT TAPE DECK ★ `;
+    ctx.font = "800 15px ui-monospace, monospace";
+    ctx.fillStyle = "#c9f05e";
+    ctx.textAlign = "left";
+    const tw = ctx.measureText(ticker).width;
+    const scroll = (t * 68) % (tw + 100);
+    ctx.fillText(ticker, 64 - scroll, 651);
+    ctx.fillText(ticker, 64 - scroll + tw + 100, 651);
+    ctx.restore();
+
+    this.drawFooterStatus(ctx);
+  }
+
   drawResume(ctx) {
     this.drawGridBackground(ctx, "#87cde6", "rgba(255,255,255,0.28)");
     this.drawTopBar(ctx);
@@ -1243,6 +1493,9 @@ export class CrtScreen {
           break;
         case "experience":
           this.drawExperience(ctx);
+          break;
+        case "music":
+          this.drawMusic(ctx);
           break;
         case "resume":
           this.drawResume(ctx);

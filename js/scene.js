@@ -932,7 +932,7 @@ function getInteractiveMeta(obj) {
 
     // Update CRT canvas texture only when dirty
     const screenUpdated = crtScreen.renderFrame(dt);
-    if (screenUpdated) {
+    if (screenUpdated || (crtScreen.state && crtScreen.state.channel === "music")) {
       screenTexture.needsUpdate = true;
     }
 
