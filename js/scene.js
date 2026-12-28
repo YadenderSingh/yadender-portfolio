@@ -960,11 +960,12 @@ function getInteractiveMeta(obj) {
     const cz = lookTarget.z + Math.cos(camState.azimuth) * Math.cos(camState.elevation) * camState.distance;
     if (typeof window !== "undefined" && window.__yadenderLanding !== false) {
       heroGroup.visible = false;
-      const lx = Math.sin(elapsed * 0.28) * 0.22;
-      const ly = 1.02 + Math.sin(elapsed * 0.5) * 0.03;
-      const lz = 4.65;
+      scene.traverse((o) => { if (o && o.userData && (o.userData.watermark || o.userData.bgText || o.name === 'watermark')) o.visible = false; }); // YL_HIDE_3D_BG_TEXT
+      const lx = Math.sin(elapsed * 0.28) * 0.20;
+      const ly = 0.86 + Math.sin(elapsed * 0.5) * 0.025;
+      const lz = 5.15;
       camera.position.lerp(new THREE.Vector3(lx, ly, lz), Math.min(1, dt * 3.0));
-      camera.lookAt(0, 0.58, 1.55);
+      camera.lookAt(0, 0.12, 1.45);
     } else {
       heroGroup.visible = true;
       camera.position.set(cx, cy, cz);

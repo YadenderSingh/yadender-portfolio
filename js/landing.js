@@ -149,6 +149,14 @@ function injectLandingCSS() {
   body.yl-landing-active #top-hud {
     display: none !important;
   }
+  /* YL_KILL_WATERMARK */
+  .watermark, .watermark-left, .watermark-right, .bg-word, .bg-title, .giant-word,
+  [class*="watermark"], [class*="bg-word"], [class*="bg-title"], [id*="watermark"],
+  .hero-bg-text, .background-title, .sky-text {
+    display: none !important;
+    visibility: hidden !important;
+    opacity: 0 !important;
+  }
   /* Kill old welcome card, watermark, boxes, semicircle/frame overlays */
   .welcome-overlay,
   .watermark, .watermark-left, .watermark-right, .bg-word, .bg-title, .giant-word,
@@ -238,6 +246,16 @@ function injectLandingCSS() {
 
 
 function hideOldHudDuringLanding() {
+  // Hide giant SOFTWARE / ENGINEER watermark elements
+  document.querySelectorAll("div, span, h1, h2, p, section").forEach((el) => {
+    if (!el) return;
+    if (el.closest("#yadender-landing-v2") || el.id === "scene-container" || el.id === "yadender-music-lcd") return;
+    const txt = (el.textContent || "").trim();
+    if ((txt === "SOFTWARE" || txt === "ENGINEER" || txt === "SOFTWARE ENGINEER") && el.children.length === 0) {
+      el.style.setProperty("display", "none", "important");
+      el.dataset.ylHidden = "1";
+    }
+  });
   const keep = new Set(["yadender-landing-v2", "yadender-music-lcd"]);
   document.querySelectorAll("body > *").forEach((el) => {
     if (!el || keep.has(el.id)) return;
