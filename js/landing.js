@@ -1,10 +1,11 @@
 // Yadender Portfolio — Inspiring 3D Landing Experience (Acoustic + Dog prompt + Cheering critters)
 const NAME_KEY = "yadenderVisitorName";
-const CHORDS = [
-  [261.63, 329.63, 392.00, 493.88], // Cmaj7
-  [196.00, 246.94, 293.66, 392.00], // G
-  [220.00, 261.63, 329.63, 392.00], // Am7
-  [174.61, 220.00, 261.63, 349.23]  // Fmaj7
+// "Fast Car" (Tracy Chapman) — top worldwide acoustic classic progression
+const FAST_CAR_BARS = [
+  { bass: 65.41,  arp: [196.00, 261.63, 329.63, 392.00, 329.63, 261.63, 196.00, 261.63] }, // Cmaj7
+  { bass: 98.00,  arp: [146.83, 196.00, 246.94, 293.66, 246.94, 196.00, 146.83, 196.00] }, // G
+  { bass: 82.41,  arp: [123.47, 164.81, 196.00, 246.94, 196.00, 164.81, 123.47, 164.81] }, // Em
+  { bass: 73.42,  arp: [110.00, 146.83, 185.00, 220.00, 185.00, 146.83, 110.00, 146.83] }  // D
 ];
 
 let audioCtx = null, master = null, loopTimer = null;
@@ -74,13 +75,21 @@ function pluckNote(freq, when, gainVal = 0.24, pan = 0) {
 }
 
 function scheduleBar(barIdx, startTime) {
-  const chord = CHORDS[barIdx % CHORDS.length];
-  const step = 0.34;
-  const order = [0, 1, 2, 3, 2, 1, 0, 2, 3, 1, 2, 0];
-  order.forEach((deg, i) => {
-    const t = startTime + i * step;
-    pluckNote(chord[deg], t, i === 0 ? 0.28 : 0.18, (i % 2 ? 0.25 : -0.25));
-  });
+  const bar = FAST_CAR_BARS[barIdx % FAST_CAR_BARS.length];
+  const step = 0.285; // ~105 BPM 8th-note feel
+  // Thumb bass on beats 1 and 5 (indices 0 and 4)
+  pluckNote(bar.bass, startTime, 0.30, -0.15);
+  pluckNote(bar.bass * 1.5, startTime + 4 * step, 0.22, -0.15);
+  // Fingerpicked strings
+  for (let i = 0; i < bar.arp.length; i++) {
+    if (i === 0 || i === 4) continue;
+    const humanize = (Math.random() - 0.5) * 0.012;
+    pluckNote(bar.arp[i], startTime + i * step + humanize, i % 2 === 0 ? 0.20 : 0.16, i % 2 ? 0.22 : -0.18);
+  }
+  // Subtle recognizable high melody shimmer (Fast Car intro feel)
+  const melody = [523.25, 493.88, 392.00, 440.00, 523.25, 587.33, 493.88, 440.00];
+  const melNote = melody[barIdx % melody.length];
+  pluckNote(melNote, startTime + 6 * step, 0.085, 0.28);
 }
 
 function startAcoustic() {
@@ -90,18 +99,21 @@ function startAcoustic() {
   acousticOn = true;
   if (loopTimer) return;
   let bar = 0;
-  let nextTime = ctx.currentTime + 0.15;
-  const barDur = 0.34 * 12;
+  let nextTime = ctx.currentTime + 0.08;
+  const barDur = 0.285 * 8;
   const tick = () => {
     if (!acousticOn || userMuted) return;
-    if (audioCtx.state === "suspended") return;
-    while (nextTime < audioCtx.currentTime + 0.8) {
+    if (audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+      return;
+    }
+    while (nextTime < audioCtx.currentTime + 0.7) {
       scheduleBar(bar++, nextTime);
       nextTime += barDur;
     }
   };
   tick();
-  loopTimer = setInterval(tick, 400);
+  loopTimer = setInterval(tick, 250);
 }
 
 function stopAcoustic() {
@@ -328,7 +340,7 @@ function mountLanding() {
     <div class="yl-top">
       <div class="yl-brand">YADENDER SINGH · SOFTWARE ENGINEER</div>
       <div class="yl-top-actions">
-        <button class="yl-pill-btn" id="yl-audio-toggle" title="Toggle acoustic guitar">♪ ACOUSTIC: ON</button>
+        <button class="yl-pill-btn" id="yl-audio-toggle" title="Toggle acoustic guitar">♪ FAST CAR: ON</button>
         <button class="yl-pill-btn" id="yl-skip" title="Skip to portfolio">Skip Intro →</button>
       </div>
     </div>
@@ -347,7 +359,7 @@ function mountLanding() {
       </div>
       <div class="yl-foot">
         <span id="yl-status">Move your mouse to look around the hill · Click animals to say hi</span>
-        <span>🎸 Soft acoustic in background</span>
+        <span>🎸 Fast Car (Top 10 Acoustic Classic)</span>
       </div>
     </div>
   `;
@@ -365,7 +377,7 @@ function mountLanding() {
   if (prev) input.value = prev;
 
   function refreshAudioLabel() {
-    audioBtn.textContent = userMuted ? "♪ ACOUSTIC: OFF" : "♪ ACOUSTIC: ON";
+    audioBtn.textContent = userMuted ? "♪ FAST CAR: OFF" : "♪ FAST CAR: ON";
   }
 
   function cheer(nameRaw) {
@@ -411,14 +423,24 @@ function mountLanding() {
     refreshAudioLabel();
   });
 
-  // Start acoustic on first user gesture anywhere (browser autoplay policy)
+  // Aggressive acoustic autoplay + immediate unlock on mouse move/hover/touch/click/key
   const kickAudio = () => {
-    if (!userMuted && window.__yadenderLanding !== false) startAcoustic();
+    if (!userMuted && window.__yadenderLanding !== false) {
+      startAcoustic();
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+    }
   };
-  window.addEventListener("pointerdown", kickAudio, { once: true });
-  window.addEventListener("keydown", kickAudio, { once: true });
-  // Also try immediately in case autoplay is permitted
-  setTimeout(kickAudio, 300);
+  ["mousemove", "pointermove", "mouseenter", "pointerdown", "touchstart", "keydown", "wheel", "scroll"].forEach((ev) => {
+    window.addEventListener(ev, kickAudio, { passive: true });
+    document.addEventListener(ev, kickAudio, { passive: true });
+  });
+  // Try immediately on mount & via interval until running
+  kickAudio();
+  const unlockTimer = setInterval(() => {
+    if (window.__yadenderLanding === false) { clearInterval(unlockTimer); return; }
+    kickAudio();
+    if (audioCtx && audioCtx.state === "running") clearInterval(unlockTimer);
+  }, 250);
 }
 
 if (document.readyState === "loading") {

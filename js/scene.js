@@ -970,16 +970,14 @@ function getInteractiveMeta(obj) {
           o.visible = false;
         }
         if (o.isSprite && o.scale && (o.scale.x > 2.5 || o.scale.y > 1.0)) {
-          // huge floating word sprites behind the scene
           if (!o.userData || !o.userData.isDogBubble) o.visible = false;
         }
       });
-      scene.traverse((o) => { if (o && o.userData && (o.userData.watermark || o.userData.bgText || o.name === 'watermark')) o.visible = false; }); // YL_HIDE_3D_BG_TEXT
-      const lx = Math.sin(elapsed * 0.28) * 0.20;
-      const ly = 0.86 + Math.sin(elapsed * 0.5) * 0.025;
-      const lz = 5.15;
+      const lx = Math.sin(elapsed * 0.24) * 0.18;
+      const ly = 1.78 + Math.sin(elapsed * 0.45) * 0.035;
+      const lz = 9.2;
       camera.position.lerp(new THREE.Vector3(lx, ly, lz), Math.min(1, dt * 3.0));
-      camera.lookAt(0, 0.12, 1.45);
+      camera.lookAt(0, 1.25, 1.35);
     } else {
       heroGroup.visible = true;
       camera.position.set(cx, cy, cz);

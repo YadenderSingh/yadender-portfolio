@@ -267,74 +267,113 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
 
   // 2. Stylized curled sleeping Cat beside the front-left stool leg
   const catGroup = new THREE.Group();
-  const catFur = new THREE.MeshStandardMaterial({ color: 0xe88b45, roughness: 0.78 });
-  const catCream = new THREE.MeshStandardMaterial({ color: 0xfff4df, roughness: 0.8 });
-  const catDark = new THREE.MeshStandardMaterial({ color: 0x26292e, roughness: 0.3 });
+  const catFur = new THREE.MeshStandardMaterial({ color: 0xea8c3c, roughness: 0.72 });
+  const catCream = new THREE.MeshStandardMaterial({ color: 0xfff5e4, roughness: 0.78 });
+  const catDark = new THREE.MeshStandardMaterial({ color: 0x1b222c, roughness: 0.25 });
+  const catPink = new THREE.MeshStandardMaterial({ color: 0xff8fa3, roughness: 0.55 });
 
-  const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 12), catFur);
-  catBody.scale.set(1.25, 0.72, 1.0);
-  catBody.position.set(0, 0.16, 0);
+  // Upright cat body with chest
+  const catBody = new THREE.Mesh(new THREE.SphereGeometry(0.24, 18, 14), catFur);
+  catBody.scale.set(0.98, 0.82, 1.28);
+  catBody.position.set(0, 0.31, 0);
   catBody.castShadow = true;
   catGroup.add(catBody);
 
-  const catBelly = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 10), catCream);
-  catBelly.position.set(0.06, 0.12, 0.16);
-  catBelly.scale.set(1.0, 0.65, 0.7);
+  const catBelly = new THREE.Mesh(new THREE.SphereGeometry(0.17, 14, 12), catCream);
+  catBelly.scale.set(0.86, 0.78, 1.0);
+  catBelly.position.set(0, 0.27, 0.13);
   catGroup.add(catBelly);
 
+  // 4 legs with paws
+  const catLegs = [];
+  const legCoords = [
+    [-0.115, 0.16], [0.115, 0.16],
+    [-0.125, -0.16], [0.125, -0.16]
+  ];
+  for (const [lx, lz] of legCoords) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.038, 0.20, 10), catFur);
+    leg.position.set(lx, 0.105, lz);
+    leg.castShadow = true;
+    catGroup.add(leg);
+    const paw = new THREE.Mesh(new THREE.SphereGeometry(0.05, 10, 8), catCream);
+    paw.scale.set(1.0, 0.65, 1.15);
+    paw.position.set(lx, 0.025, lz + 0.015);
+    catGroup.add(paw);
+    catLegs.push({ leg, paw, baseY: leg.position.y });
+  }
+
+  // Head pivot + cute face
   const catHeadPivot = new THREE.Group();
-  catHeadPivot.position.set(0.22, 0.24, 0.14);
-  const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.165, 14, 12), catFur);
+  catHeadPivot.position.set(0, 0.50, 0.22);
+  catGroup.add(catHeadPivot);
+
+  const catHead = new THREE.Mesh(new THREE.SphereGeometry(0.165, 18, 14), catFur);
+  catHead.scale.set(1.05, 0.95, 0.98);
   catHead.castShadow = true;
   catHeadPivot.add(catHead);
 
-  const catMuzzle = new THREE.Mesh(new THREE.SphereGeometry(0.07, 10, 8), catCream);
-  catMuzzle.position.set(0.06, -0.04, 0.13);
-  catMuzzle.scale.set(1.1, 0.75, 0.8);
+  const catMuzzle = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 10), catCream);
+  catMuzzle.scale.set(1.15, 0.72, 0.85);
+  catMuzzle.position.set(0, -0.035, 0.135);
   catHeadPivot.add(catMuzzle);
 
-  const catEarGeo = new THREE.ConeGeometry(0.055, 0.12, 4);
-  const catEarL = new THREE.Mesh(catEarGeo, catFur);
-  catEarL.position.set(-0.08, 0.15, 0.02);
-  catEarL.rotation.z = 0.26;
-  const catEarR = new THREE.Mesh(catEarGeo, catFur);
-  catEarR.position.set(0.08, 0.15, 0.02);
-  catEarR.rotation.z = -0.26;
-  catHeadPivot.add(catEarL, catEarR);
+  const catNose = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), catPink);
+  catNose.scale.set(1.15, 0.85, 0.9);
+  catNose.position.set(0, -0.012, 0.21);
+  catHeadPivot.add(catNose);
 
-  const catEyeL = new THREE.Mesh(new THREE.SphereGeometry(0.022, 8, 8), catDark);
-  catEyeL.position.set(-0.055, 0.03, 0.145);
-  const catEyeR = catEyeL.clone();
-  catEyeR.position.x = 0.065;
-  catHeadPivot.add(catEyeL, catEyeR);
-  catGroup.add(catHeadPivot);
+  // Eyes + highlights
+  for (const sx of [-1, 1]) {
+    const eye = new THREE.Mesh(new THREE.SphereGeometry(0.03, 10, 10), catDark);
+    eye.position.set(sx * 0.068, 0.025, 0.145);
+    catHeadPivot.add(eye);
+    const glint = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 6), new THREE.MeshBasicMaterial({ color: 0xffffff }));
+    glint.position.set(sx * 0.06, 0.038, 0.17);
+    catHeadPivot.add(glint);
+  }
 
+  // Ears (cones with pink inner)
+  for (const sx of [-1, 1]) {
+    const ear = new THREE.Mesh(new THREE.ConeGeometry(0.062, 0.13, 4), catFur);
+    ear.position.set(sx * 0.095, 0.165, -0.01);
+    ear.rotation.y = Math.PI / 4;
+    ear.rotation.z = sx * -0.18;
+    catHeadPivot.add(ear);
+    const innerEar = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.085, 4), catPink);
+    innerEar.position.set(sx * 0.095, 0.16, 0.008);
+    innerEar.rotation.y = Math.PI / 4;
+    innerEar.rotation.z = sx * -0.18;
+    catHeadPivot.add(innerEar);
+  }
+
+  // Tail pivot
   const catTailPivot = new THREE.Group();
-  catTailPivot.position.set(-0.3, 0.14, -0.02);
-  const catTail = new THREE.Mesh(new THREE.TorusGeometry(0.16, 0.042, 8, 16, Math.PI * 1.15), catFur);
-  catTail.rotation.x = Math.PI * 0.48;
-  catTail.rotation.z = Math.PI * 0.65;
-  catTail.position.set(0.06, 0.02, 0.14);
-  catTailPivot.add(catTail);
+  catTailPivot.position.set(0, 0.32, -0.24);
+  const tailMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.025, 0.34, 8), catFur);
+  tailMesh.position.set(0, 0.16, -0.06);
+  tailMesh.rotation.x = -0.45;
+  tailMesh.castShadow = true;
+  catTailPivot.add(tailMesh);
+  const tailTip = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), catCream);
+  tailTip.position.set(0, 0.31, -0.14);
+  catTailPivot.add(tailTip);
   catGroup.add(catTailPivot);
 
-  const catX = -1.32;
-  const catZ = 1.12;
+  // Place cat on left side of hill lineup
+  const catX = -0.95;
+  const catZ = 1.52;
   const catY = getHillY(catX, catZ);
   catGroup.position.set(catX, catY, catZ);
-  catGroup.rotation.y = 0.56;
+  catGroup.rotation.y = 0.38;
   group.add(catGroup);
 
-  const catState = { wakeTimer: 0, hover: false };
+  const catState = { hover: false, wakeTimer: 0 };
   registerInteractive(catGroup, {
     type: "cat",
-    label: "Sleeping cat · click to wake up!",
-    onHover: (isOver) => {
-      catState.hover = isOver;
-    },
+    label: "Mochi the Cat · click to say hi!",
+    onHover: (h) => { catState.hover = h; },
     onClick: () => {
-      catState.wakeTimer = 3.2;
-      spawnSparks(catGroup.position.clone().add(new THREE.Vector3(0.15, 0.46, 0.1)), 0xf8d958, 9);
+      catState.wakeTimer = 2.4;
       const tip = CAT_TIPS[catTipIdx % CAT_TIPS.length];
       catTipIdx += 1;
       onToast(tip, "cat");
@@ -412,8 +451,8 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
   dogTailPivot.add(dogTail);
   dogGroup.add(dogTailPivot);
 
-  const dogX = 1.44;
-  const dogZ = 1.08;
+  const dogX = 0.95;
+  const dogZ = 1.52;
   const dogY = getHillY(dogX, dogZ);
   dogGroup.position.set(dogX, dogY, dogZ);
   dogGroup.rotation.y = -0.52;
@@ -574,6 +613,34 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
   mouseGroup.rotation.y = 0.35;
   group.add(mouseGroup);
 
+
+
+  // YADENDER_LINEUP_BIRD: right-side hill bird to complete Bird · Cat · Bird · Dog · Bird lineup
+  {
+    const lb = createBird(0x38bdf8, 0xe0f2fe, 0x0284c7, 0.92);
+    const lbx = 1.82;
+    const lbz = 1.46;
+    const lby = getHillY(lbx, lbz);
+    lb.bird.position.set(lbx, lby, lbz);
+    lb.bird.rotation.y = -0.55;
+    group.add(lb.bird);
+    const state = {
+      bird: lb.bird, head: lb.head, wingLPivot: lb.wingLPivot, wingRPivot: lb.wingRPivot,
+      mode: "ground", baseY: lby, baseRot: -0.55, phase: 2.4, chirpTimer: 0, speed: 1
+    };
+    animatedBirds.push(state);
+    registerInteractive(lb.bird, {
+      type: "bird",
+      label: "Skye bird · click for a tip!",
+      onClick: () => {
+        const wp = lb.bird.position.clone().add(new THREE.Vector3(0, 0.25, 0));
+        spawnSparks(wp, 0x38bdf8, 7);
+        const tip = BIRD_TIPS[birdTipIdx % BIRD_TIPS.length];
+        birdTipIdx += 1;
+        onToast(tip, "bird");
+      }
+    });
+  }
 
   // YADENDER_MUSIC_PLAYER_PROP — prominent labelled retro cassette/boombox deck
   const musicDeckGroup = new THREE.Group();
@@ -737,6 +804,27 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
     const _beat = _dancing ? (_ms && _ms.beat ? _ms.beat : 0.65) : 0;
     const _energy = _dancing ? (_cheering || _landingNow ? 1.0 : (_ms.energy || 0.85)) : 0;
 
+    // YADENDER_LINEUP_OVERRIDE: arrange cat, dog, birds in clean line on hill + sky birds visible
+    if (_landingNow) {
+      catGroup.position.set(-0.95, getHillY(-0.95, 1.52), 1.52);
+      catGroup.rotation.y = 0.38;
+      dogGroup.position.set(0.95, getHillY(0.95, 1.52), 1.52);
+      dogGroup.rotation.y = -0.38;
+      let gbIdx = 0;
+      for (const b of animatedBirds) {
+        if (b.mode === "ground") {
+          const gx = gbIdx === 0 ? -1.78 : (gbIdx === 1 ? 0.02 : 1.82);
+          const gz = gbIdx === 1 ? 1.40 : 1.48;
+          b.baseY = getHillY(gx, gz);
+          b.bird.position.set(gx, b.baseY, gz);
+          b.baseRot = gbIdx === 1 ? 0.05 : (gbIdx === 0 ? 0.5 : -0.5);
+          b.bird.visible = true;
+          gbIdx++;
+        } else if (b.mode === "sky") {
+          b.bird.visible = true;
+        }
+      }
+    }
     // Hide ALL props/cubes/books/mouse/deck on landing; keep only cat, dog, birds
     if (typeof cubeItems !== "undefined") {
       for (const c of cubeItems) { if (c && c.cube) c.cube.visible = !_landingNow; }
@@ -817,10 +905,12 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
         b.wingLPivot.rotation.z = flap;
         b.wingRPivot.rotation.z = -flap;
       } else if (b.mode === "sky") {
-        const t = elapsed * b.speed + b.offset;
-        const x = Math.cos(t) * b.rx;
-        const z = b.cz + Math.sin(t) * b.rz;
-        const y = b.cy + Math.sin(t * 2) * 0.45 + (_dancing ? Math.sin(elapsed * 7 + b.offset) * 0.22 * _energy : 0);
+        const t = elapsed * (b.speed || 0.6) + b.offset;
+        const skyScale = _landingNow ? 0.82 : 1.0;
+        const x = Math.cos(t) * (b.rx || 3.2) * skyScale;
+        const z = (b.cz || 0.5) + Math.sin(t) * (b.rz || 1.8) * skyScale;
+        const baseSkyY = _landingNow ? 2.55 : (b.cy || 3.0);
+        const y = baseSkyY + Math.sin(t * 2) * 0.32 + (_dancing ? Math.sin(elapsed * 7 + b.offset) * 0.18 * _energy : 0);
         const dx = -Math.sin(t) * b.rx * b.speed;
         const dz = Math.cos(t) * b.rz * b.speed;
         b.bird.position.set(x, y, z);
@@ -833,19 +923,35 @@ export function buildCrittersAndProps(THREE, { getHillY, crtGroup, onToast, onSe
       }
     }
 
-    // Animate cat breathing, stretching, and tail twitch (+ dancing when music plays)
-    if (catGroup.userData.baseY === undefined) catGroup.userData.baseY = catGroup.position.y;
-    if (catGroup.userData.baseRotZ === undefined) catGroup.userData.baseRotZ = catGroup.rotation.z || 0;
-    if (catGroup.userData.baseRotY === undefined) catGroup.userData.baseRotY = catGroup.rotation.y || 0;
+    // Animate new 4-legged cat (breathing, head, tail, legs, dance)
     if (catState.wakeTimer > 0) {
       catState.wakeTimer = Math.max(0, catState.wakeTimer - dt);
     }
     const catAwake = catState.wakeTimer > 0 || catState.hover || _dancing;
-    const breath = 1 + Math.sin(elapsed * (_dancing ? 5.5 : 2.1)) * 0.03;
-    catBody.scale.set(1.25, (catAwake ? 0.84 : 0.72) * breath, 1.0);
-    catHeadPivot.position.y = catAwake ? 0.34 + Math.sin(elapsed * (_dancing ? 9.5 : 4.2)) * 0.02 : 0.24;
-    catHeadPivot.rotation.z = catAwake ? Math.sin(elapsed * (_dancing ? 8.5 : 3.1)) * (_dancing ? 0.22 : 0.12) : 0.22;
-    catTailPivot.rotation.y = Math.sin(elapsed * (catAwake ? (_dancing ? 15 : 7.5) : 1.4)) * (catAwake ? (_dancing ? 0.55 : 0.35) : 0.1);
+    const breath = 1 + Math.sin(elapsed * (_dancing ? 6.0 : 2.2)) * 0.025;
+    catBody.scale.set(0.98 * breath, 0.82 * breath, 1.28 * breath);
+    if (catHeadPivot) {
+      catHeadPivot.position.y = 0.50 + Math.sin(elapsed * (_dancing ? 8.8 : 2.6)) * 0.018;
+      catHeadPivot.rotation.z = Math.sin(elapsed * (_dancing ? 8.5 : 3.0)) * (_dancing ? 0.17 : 0.055);
+      catHeadPivot.rotation.x = _dancing ? Math.sin(elapsed * 7.4) * 0.11 : Math.sin(elapsed * 2.1) * 0.035;
+    }
+    if (catTailPivot) {
+      catTailPivot.rotation.x = -0.15 + Math.sin(elapsed * (_dancing ? 12.5 : 4.2)) * (_dancing ? 0.32 : 0.12);
+      catTailPivot.rotation.z = Math.sin(elapsed * (_dancing ? 10.5 : 3.4)) * (_dancing ? 0.34 : 0.10);
+    }
+    for (let li = 0; li < catLegs.length; li++) {
+      const legObj = catLegs[li];
+      const lift = _dancing ? Math.max(0, Math.sin(elapsed * 9.5 + li * 1.6)) * 0.06 * _energy : 0;
+      legObj.leg.position.y = legObj.baseY + lift;
+      legObj.paw.position.y = 0.025 + lift;
+    }
+    if (_dancing) {
+      catGroup.position.y = getHillY(-0.95, 1.52) + Math.abs(Math.sin(elapsed * 6.5)) * 0.11 * _energy + _beat * 0.05;
+      catGroup.rotation.z = Math.sin(elapsed * 6.5) * 0.09 * _energy;
+    } else {
+      catGroup.position.y = getHillY(-0.95, 1.52);
+      catGroup.rotation.z = 0;
+    }
     if (_dancing) {
       catGroup.position.y = catGroup.userData.baseY + Math.abs(Math.sin(elapsed * 6.5)) * 0.16 * _energy + _beat * 0.06;
       catGroup.rotation.z = catGroup.userData.baseRotZ + Math.sin(elapsed * 6.5) * 0.12 * _energy;
