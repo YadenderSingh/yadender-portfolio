@@ -144,9 +144,7 @@ initMusicPlayer(crtScreen);
   crtScreen.setChannel = function (id, opts) {
     const res = _origSetChannel(id, opts);
     if (String(id || "").toLowerCase() === "music" && window.__yadenderMusic) {
-      if (!window.__yadenderMusic.getState().playing) {
-        window.__yadenderMusic.play();
-      }
+      if (window.__yadenderOpenXpApp) window.__yadenderOpenXpApp("music");
       const lcd = document.getElementById("yadender-music-lcd");
       if (lcd) lcd.classList.add("visible");
     }

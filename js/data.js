@@ -189,14 +189,19 @@ export const ACHIEVEMENTS = [
 ];
 
 export const CHANNELS = [
-  { id: "home", code: "CH-01", label: "HOME" },
-  { id: "projects", code: "CH-02", label: "PROJECTS" },
-  { id: "rbac", code: "CH-03", label: "RBAC LAB" },
-  { id: "nlp", code: "CH-04", label: "NLP" },
-  { id: "recsys", code: "CH-05", label: "RECSYS" },
-  { id: "experience", code: "CH-06", label: "EXP/EDU" },
-  { id: "resume", code: "CH-07", label: "RESUME" },
-  { id: "music", code: "CH-08", label: "MUSIC" }
+  { id: "home", code: "CH-01", label: "XP DESKTOP" },
+  { id: "about", code: "CH-02", label: "ABOUT ME" },
+  { id: "projects", code: "CH-03", label: "MY PROJECTS" },
+  { id: "resume", code: "CH-04", label: "MY RESUME" },
+  { id: "music", code: "CH-05", label: "MY MUSIC" },
+  { id: "contact", code: "CH-06", label: "CONTACT ME" },
+  { id: "games", code: "CH-07", label: "GAMES" },
+  { id: "notepad", code: "CH-08", label: "NOTEPAD" },
+  { id: "paint", code: "CH-09", label: "PAINT" },
+  { id: "browser", code: "CH-10", label: "EXPLORER" },
+  { id: "media", code: "CH-11", label: "MEDIA PLAYER" },
+  { id: "guestbook", code: "CH-12", label: "GUESTBOOK" },
+  { id: "recycle", code: "CH-13", label: "RECYCLE BIN" }
 ];
 
 // RBAC matrix for interactive CH-03 Lab

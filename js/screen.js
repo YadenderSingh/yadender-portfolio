@@ -21,14 +21,19 @@ const W = 1024;
 const H = 768;
 
 const SHORT_TABS = [
-  { id: "home", label: "HOME" },
+  { id: "home", label: "DESK" },
+  { id: "about", label: "ABOUT" },
   { id: "projects", label: "PROJ" },
-  { id: "rbac", label: "RBAC" },
-  { id: "nlp", label: "NLP" },
-  { id: "recsys", label: "REC" },
-  { id: "experience", label: "EXP" },
+  { id: "resume", label: "RESUME" },
   { id: "music", label: "MUSIC" },
-  { id: "resume", label: "CV" }
+  { id: "contact", label: "CONTACT" },
+  { id: "games", label: "GAMES" },
+  { id: "notepad", label: "NOTES" },
+  { id: "paint", label: "PAINT" },
+  { id: "browser", label: "EXPLORER" },
+  { id: "media", label: "MEDIA" },
+  { id: "guestbook", label: "GUEST" },
+  { id: "recycle", label: "BIN" }
 ];
 
 function roundRectPath(ctx, x, y, w, h, r) {
@@ -1334,6 +1339,197 @@ export class CrtScreen {
     this.drawFooterStatus(ctx);
   }
 
+
+  drawXpDesktop(ctx) {
+    this.drawGridBackground(ctx, "#1d5fd1", "rgba(255,255,255,0.18)");
+    this.drawTopBar(ctx);
+
+    // Classic XP Bliss-like sky/grass gradient
+    const grad = ctx.createLinearGradient(0, 88, 0, 720);
+    grad.addColorStop(0, "#1c6dd0");
+    grad.addColorStop(0.48, "#63b4f4");
+    grad.addColorStop(0.54, "#5ab03f");
+    grad.addColorStop(1, "#1d6a28");
+    ctx.fillStyle = grad;
+    ctx.fillRect(24, 88, 976, 630);
+
+    // Clouds
+    ctx.fillStyle = "rgba(255,255,255,0.26)";
+    for (const [cx, cy, rx, ry] of [[170, 160, 95, 28], [340, 138, 72, 22], [760, 170, 110, 30]]) {
+      ctx.beginPath();
+      ctx.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // XP desktop icons
+    const icons = [
+      { id: "projects", label: "My Projects", x: 56, y: 126, emoji: "📁" },
+      { id: "resume", label: "My Resume", x: 56, y: 238, emoji: "📄" },
+      { id: "music", label: "My Music", x: 56, y: 350, emoji: "💿" },
+      { id: "about", label: "About Me", x: 876, y: 126, emoji: "💻" },
+      { id: "games", label: "Games", x: 876, y: 238, emoji: "🕹️" },
+      { id: "contact", label: "Contact Me", x: 876, y: 350, emoji: "✉️" },
+      { id: "paint", label: "Paint", x: 170, y: 516, emoji: "🎨" },
+      { id: "notepad", label: "Notepad", x: 282, y: 516, emoji: "📝" },
+      { id: "browser", label: "Explorer", x: 394, y: 516, emoji: "🌐" },
+      { id: "media", label: "Media Player", x: 506, y: 516, emoji: "🎬" },
+      { id: "guestbook", label: "Guestbook", x: 618, y: 516, emoji: "📖" },
+      { id: "recycle", label: "Recycle Bin", x: 730, y: 516, emoji: "🗑️" }
+    ];
+
+    for (const ic of icons) {
+      roundRectPath(ctx, ic.x, ic.y, 94, 82, 10);
+      ctx.fillStyle = "rgba(12, 34, 72, 0.55)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(255,255,255,0.34)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.font = "32px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(ic.emoji, ic.x + 47, ic.y + 44);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "700 11px ui-monospace, monospace";
+      ctx.fillText(ic.label, ic.x + 47, ic.y + 70);
+      this.addHit("xp-ic-" + ic.id, ic.x, ic.y, 94, 82, "Open " + ic.label, () => {
+        this.setChannel(ic.id);
+        if (typeof window.__yadenderOpenXpApp === "function") window.__yadenderOpenXpApp(ic.id);
+      });
+    }
+
+    // XP taskbar (using roundRectPath, never ctx.roundRect)
+    ctx.fillStyle = "#1d5fd1";
+    ctx.fillRect(24, 666, 976, 42);
+    roundRectPath(ctx, 32, 671, 112, 32, 8);
+    ctx.fillStyle = "#2f9e44";
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 14px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("⊞ start", 44, 692);
+
+    ctx.font = "700 12px ui-monospace, monospace";
+    ctx.fillStyle = "#dbeafe";
+    ctx.fillText("YADENDER XP // COMPUTER SCREEN APPS ON CRT TV", 158, 692);
+    ctx.textAlign = "right";
+    ctx.fillText("CLICK ICON / TAB TO OPEN APP", 988, 692);
+
+    // Prompt bar
+    roundRectPath(ctx, 230, 616, 564, 38, 10);
+    ctx.fillStyle = "rgba(10, 28, 58, 0.86)";
+    ctx.fill();
+    ctx.strokeStyle = "#c9f05e";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#c9f05e";
+    ctx.font = "800 14px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("MY RESUME · PROJECTS · MUSIC · GAMES · PAINT · EXPLORER · MEDIA", 512, 640);
+
+    this.drawFooterStatus(ctx);
+  }
+
+  drawXpApp(ctx, appId) {
+    const metaMap = {
+      about: { title: "ABOUT ME", icon: "💻", desc: "Software Engineer (B.E. CSE 2025) · Java · Python · SQL · Linux · NLP · ML · Rajasthan, India." },
+      projects: { title: "MY PROJECTS", icon: "📁", desc: "University RBAC Portal · NLP Query Engine · Content Recommendation Service · IJSRET Published." },
+      resume: { title: "MY RESUME", icon: "📄", desc: "B.E. CSE (Chandigarh University 2021-2025) · Medro Hi-Tech Technical Solutions · Certifications." },
+      music: { title: "MY MUSIC", icon: "💿", desc: "My Shazam Tracks (100 tracks) · Spotify playlist + XP Music Player." },
+      contact: { title: "CONTACT ME", icon: "✉️", desc: "singhyadender2002@gmail.com · +91-7878699700 · GitHub: YadenderSingh" },
+      games: { title: "GAMES FOLDER", icon: "🕹️", desc: "Mines · Solitaire · Pinball · Grass Snake · Inbox Zero · Reversi · Headline Rush." },
+      notepad: { title: "NOTEPAD", icon: "📝", desc: "Notes, snippets, welcome.txt from Yadender XP desktop." },
+      paint: { title: "PAINT", icon: "🎨", desc: "Classic MS Paint style canvas inside the CRT monitor." },
+      browser: { title: "YADENDER EXPLORER", icon: "🌐", desc: "Browse projects, links, and GitHub inside Yadender XP." },
+      media: { title: "MEDIA PLAYER", icon: "🎬", desc: "Play project videos and media inside the XP desktop." },
+      guestbook: { title: "GUESTBOOK", icon: "📖", desc: "Leave a message in Yadender XP guestbook." },
+      recycle: { title: "RECYCLE BIN", icon: "🗑️", desc: "Inspect or restore archived items." }
+    };
+    const meta = metaMap[appId] || metaMap.about;
+
+    this.drawGridBackground(ctx, "#7bc7dc", "rgba(255,255,255,0.24)");
+    this.drawTopBar(ctx);
+
+    // XP Window Frame
+    roundRectPath(ctx, 56, 136, 912, 520, 12);
+    ctx.fillStyle = "#ece9d8";
+    ctx.fill();
+    ctx.strokeStyle = "#0054e3";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+
+    // Title bar
+    const tg = ctx.createLinearGradient(60, 140, 60, 184);
+    tg.addColorStop(0, "#3b8eed");
+    tg.addColorStop(1, "#0054e3");
+    roundRectPath(ctx, 62, 142, 900, 40, 8);
+    ctx.fillStyle = tg;
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 18px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText(meta.icon + "  " + meta.title + " — YADENDER XP", 80, 168);
+
+    // Close btn
+    roundRectPath(ctx, 922, 149, 28, 24, 4);
+    ctx.fillStyle = "#d9534f";
+    ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "800 14px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("✕", 936, 166);
+
+    // Body
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(76, 194, 872, 398);
+    ctx.strokeStyle = "#94a3b8";
+    ctx.lineWidth = 1;
+    ctx.strokeRect(76, 194, 872, 398);
+
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#0f172a";
+    ctx.font = "800 28px ui-monospace, monospace";
+    ctx.fillText(meta.title, 106, 256);
+
+    ctx.fillStyle = "#334155";
+    ctx.font = "600 16px ui-monospace, monospace";
+    ctx.fillText(meta.desc, 106, 306);
+
+    ctx.fillStyle = "#0054e3";
+    ctx.font = "800 15px ui-monospace, monospace";
+    ctx.fillText("▶ OPEN FULL INTERACTIVE YADENDER XP APP INSIDE CRT MONITOR", 106, 370);
+
+    // Open full XP app button
+    roundRectPath(ctx, 106, 408, 340, 48, 10);
+    ctx.fillStyle = "#0054e3";
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 15px ui-monospace, monospace";
+    ctx.textAlign = "center";
+    ctx.fillText("OPEN " + meta.title + " ON CRT", 276, 438);
+    this.addHit("xp-open-" + appId, 106, 408, 340, 48, "Open " + meta.title, () => {
+      if (typeof window.__yadenderOpenXpApp === "function") window.__yadenderOpenXpApp(appId);
+    });
+
+    // Back to desktop
+    roundRectPath(ctx, 466, 408, 240, 48, 10);
+    ctx.fillStyle = "#2f9e44";
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.fillText("◀ XP DESKTOP", 586, 438);
+    this.addHit("xp-back-" + appId, 466, 408, 240, 48, "Back to XP Desktop", () => {
+      this.setChannel("home");
+    });
+
+    // Status bar
+    ctx.fillStyle = "#d6d2c2";
+    ctx.fillRect(76, 562, 872, 30);
+    ctx.fillStyle = "#1e293b";
+    ctx.font = "700 13px ui-monospace, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("YADENDER XP // " + meta.title + " · COMPUTER SCREEN APP INSIDE CRT TV", 92, 582);
+
+    this.drawFooterStatus(ctx);
+  }
+
   drawResume(ctx) {
     this.drawGridBackground(ctx, "#87cde6", "rgba(255,255,255,0.28)");
     this.drawTopBar(ctx);
@@ -1471,31 +1667,24 @@ export class CrtScreen {
     } else {
       switch (this.state.channel) {
         case "home":
-          this.drawHome(ctx);
+          this.drawXpDesktop(ctx);
           break;
+        case "about":
         case "projects":
-          this.drawProjects(ctx);
-          break;
-        case "rbac":
-          this.drawRbac(ctx);
-          break;
-        case "nlp":
-          this.drawNlp(ctx);
-          break;
-        case "recsys":
-          this.drawRecsys(ctx);
-          break;
-        case "experience":
-          this.drawExperience(ctx);
-          break;
-        case "music":
-          this.drawMusic(ctx);
-          break;
         case "resume":
-          this.drawResume(ctx);
+        case "music":
+        case "contact":
+        case "games":
+        case "notepad":
+        case "paint":
+        case "browser":
+        case "media":
+        case "guestbook":
+        case "recycle":
+          this.drawXpApp(ctx, this.state.channel);
           break;
         default:
-          this.drawHome(ctx);
+          this.drawXpDesktop(ctx);
       }
     }
 
