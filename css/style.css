@@ -1659,3 +1659,6 @@ body {
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* HIDE_GIANT_WATERMARK_TEXT */
+.watermark, .watermark-left, .watermark-right, .bg-word, .bg-title, .giant-word { display: none !important; }
