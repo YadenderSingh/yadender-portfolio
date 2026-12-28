@@ -331,6 +331,7 @@ export async function createPortfolioScene({
     depthWrite: false
   });
   const leftWord = new THREE.Mesh(bgWordGeo, leftWordMat);
+  leftWord.visible = false; // YADENDER_WATERMARK_OFF
   leftWord.position.set(-3.62, 1.85, -2.55);
   leftWord.rotation.y = 0.08;
   scene.add(leftWord);
@@ -341,6 +342,7 @@ export async function createPortfolioScene({
     depthWrite: false
   });
   const rightWord = new THREE.Mesh(bgWordGeo, rightWordMat);
+  rightWord.visible = false; // YADENDER_WATERMARK_OFF
   rightWord.position.set(3.62, 1.85, -2.55);
   rightWord.rotation.y = -0.08;
   scene.add(rightWord);
