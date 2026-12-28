@@ -332,42 +332,24 @@ export class CrtScreen {
   }
 
   drawTopBar(ctx) {
-    // Classic bright CRT tab bar
+    const W = 1024;
+    ctx.save();
+    roundRectPath(ctx, 24, 22, W - 48, 46, 10);
     ctx.fillStyle = "#173454";
-    ctx.fillRect(0, 0, W, 62);
-
-    ctx.fillStyle = "#2b598a";
-    ctx.fillRect(0, 60, W, 3);
-
-    // Channel badges
-    const startX = 24;
-    const gap = 8;
-    const tabW = Math.floor((W - 48 - gap * (SHORT_TABS.length - 1)) / SHORT_TABS.length);
-
-    SHORT_TABS.forEach((tab, idx) => {
-      const tx = startX + idx * (tabW + gap);
-      const ty = 12;
-      const th = 38;
-      const active = this.state.channel === tab.id;
-      const hovered = this.hoverId === `tab-${tab.id}`;
-
-      roundRectPath(ctx, tx, ty, tabW, th, 7);
-      ctx.fillStyle = active ? "#c93836" : hovered ? "#2f6aa6" : "#224a74";
-      ctx.fill();
-      ctx.strokeStyle = active ? "#ffe89a" : "rgba(255,255,255,0.28)";
-      ctx.lineWidth = active ? 2.5 : 1.2;
-      ctx.stroke();
-
-      ctx.fillStyle = active ? "#fffdf2" : "#d8eeff";
-      ctx.font = "bold 20px 'SFMono-Regular', Menlo, Consolas, monospace";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(tab.label, tx + tabW / 2, ty + th / 2 + 1);
-
-      this.addHit(`tab-${tab.id}`, tx, ty, tabW, th, `Switch to ${tab.label}`, () => {
-        this.setChannel(tab.id);
-      });
-    });
+    ctx.fill();
+    ctx.strokeStyle = "rgba(201, 240, 94, 0.55)";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#c9f05e";
+    ctx.font = "800 16px ui-monospace, SFMono-Regular, Menlo, monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("YADENDER XP // COMPUTER SCREEN", 44, 51);
+    const currentCh = CHANNELS.find((c) => c.id === this.state.channel) || CHANNELS[0];
+    ctx.textAlign = "right";
+    ctx.fillStyle = "#dbeafe";
+    ctx.font = "700 14px ui-monospace, monospace";
+    ctx.fillText(`${currentCh.code} // ${currentCh.label}`, W - 42, 51);
+    ctx.restore();
   }
 
   drawFooterStatus(ctx) {
@@ -389,7 +371,7 @@ export class CrtScreen {
     ctx.textAlign = "right";
     ctx.fillStyle = "#9fd1f5";
     ctx.font = "16px 'SFMono-Regular', Menlo, Consolas, monospace";
-    ctx.fillText(`CLICK TABS · SIDE DIAL = NEXT CH · KEYS 1-${CHANNELS.length}`, W - 26, H - 22);
+    ctx.fillText(`USE BOTTOM DOCK · SIDE DIAL = NEXT CH · KEYS 1-${CHANNELS.length}`, W - 26, H - 22);
   }
 
   drawBoot(ctx) {
