@@ -99,6 +99,8 @@ export const PROJECTS = [
     stack: ["Java", "Swing", "SQL", "JDBC", "Git/GitHub"],
     metrics: ["300+ Records", "0 Breaches", "3-Member Team"],
     demoChannel: "rbac",
+    repoUrl: "https://github.com/YadenderSingh/university-management-rbac-portal",
+    url: "http://127.0.0.1:8090/",
     summary:
       "Role-based access control desktop portal backed by normalized relational SQL schemas and transactional JDBC validation.",
     highlights: [
