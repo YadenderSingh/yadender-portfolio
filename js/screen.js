@@ -653,7 +653,7 @@ export class CrtScreen {
     ctx.stroke();
     ctx.fillStyle = "#ffffff";
     ctx.fillText("LAUNCH LIVE LAB ON TV ▶", 406, btnY + 25);
-    this.addHit(demoId, 248, btnY, 316, 48, "Launch Live Lab", () => this.setChannel(proj.demoChannel));
+    this.addHit(demoId, 248, btnY, 316, 48, "Launch Live Lab", () => { if (typeof proj !== "undefined" && proj && proj.id === "university-management-system" && window.__yadenderOpenUmsProject) { window.__yadenderOpenUmsProject(); } else { this.setChannel("projects"); } });
 
     const modalId = "proj-details";
     roundRectPath(ctx, 590, btnY, 184, 48, 10);

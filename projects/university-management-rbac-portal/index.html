@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>University Management System — Registrar's Ledger</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23122033'/%3E%3Ccircle cx='32' cy='32' r='24' fill='none' stroke='%23f4efe4' stroke-width='2.5'/%3E%3Ctext x='32' y='38' text-anchor='middle' fill='%23f4efe4' font-family='Georgia,serif' font-size='18' font-weight='700'%3EUMS%3C/text%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700;9..144,800&family=IBM+Plex+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./css/style.css" />
+</head>
+<body>
+  <main id="login-view" class="login-stage">
+    <div class="login-frame">
+      <section class="login-poster" aria-label="Registry Overview">
+        <div class="crop tl" aria-hidden="true"></div><div class="crop tr" aria-hidden="true"></div>
+        <div class="crop bl" aria-hidden="true"></div><div class="crop br" aria-hidden="true"></div>
+        <div class="poster-top">
+          <svg class="seal-lg" viewBox="0 0 120 120" width="88" height="88" aria-label="UMS Seal">
+            <defs>
+              <path id="seal-top-arc" d="M 20.5,60 A 39.5,39.5 0 1,1 99.5,60" />
+              <path id="seal-bot-arc" d="M 16.5,60 A 43.5,43.5 0 0,0 103.5,60" />
+            </defs>
+            <circle cx="60" cy="60" r="55" fill="#fbf7ee" stroke="#122033" stroke-width="2.5" />
+            <circle cx="60" cy="60" r="49" fill="none" stroke="#1f4ed8" stroke-width="1.2" stroke-dasharray="3 3" />
+            <circle cx="60" cy="60" r="34" fill="none" stroke="#122033" stroke-width="1.5" />
+            <text font-family="IBM Plex Mono, monospace" font-size="6.8" font-weight="700" letter-spacing="1.8" fill="#122033">
+              <textPath href="#seal-top-arc" startOffset="50%" text-anchor="middle">REGISTRAR</textPath>
+            </text>
+            <text font-family="IBM Plex Mono, monospace" font-size="6.8" font-weight="700" letter-spacing="1.6" fill="#122033">
+              <textPath href="#seal-bot-arc" startOffset="50%" text-anchor="middle">EST · 2026</textPath>
+            </text>
+            <text x="60" y="68" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="23" font-weight="800" fill="#122033">UMS</text>
+            <path d="M15 60 L22 60 M98 60 L105 60" stroke="#d9482b" stroke-width="2" />
+          </svg>
+          <div class="poster-meta">
+            <span class="mono-kicker">DOC. REF: UMS-REG-2026</span>
+            <span class="stamp stamp-emerald">SEALED · SQLITE</span>
+          </div>
+        </div>
+        <div>
+          <p class="section-index">00 / OFFICIAL REGISTRY</p>
+          <h1 class="poster-title">University Management System</h1>
+          <p class="poster-subtitle">Master Data &amp; RBAC Portal — Yadender Singh</p>
+          <ul class="spec-list">
+            <li><span class="spec-no">01</span><span>300+ Master Records</span><span class="spec-tag">SQLITE</span></li>
+            <li><span class="spec-no">02</span><span>PBKDF2 Password Hashing</span><span class="spec-tag">HMAC-SHA256</span></li>
+            <li><span class="spec-no">03</span><span>Server-side RBAC Enforcement</span><span class="spec-tag">4 ROLES</span></li>
+            <li><span class="spec-no">04</span><span>Immutable Audit Log</span><span class="spec-tag">ALLOW / DENY</span></li>
+            <li><span class="spec-no">05</span><span>0 Unauthorized Breaches</span><span class="spec-tag ok">VERIFIED</span></li>
+          </ul>
+        </div>
+        <footer class="poster-foot">
+          <span>HTTPONLY SESSIONS · RATE-LIMITED AUTH</span><span>STDLIB BACKEND</span>
+        </footer>
+      </section>
+
+      <section class="login-sheet" aria-label="Sign in">
+        <div class="sheet-head">
+          <span class="section-index">00.A / AUTHENTICATION</span>
+          <h2 class="sheet-title">Sign in to Ledger</h2>
+          <p class="sheet-note">Demo buttons only fill the email field. You must type the password and click Sign in.</p>
+        </div>
+        <form id="login-form" class="ledger-form" novalidate autocomplete="off">
+          <div class="field">
+            <label for="login-email">University Email</label>
+            <input id="login-email" name="email" type="email" placeholder="admin@university.edu" autocomplete="username" />
+          </div>
+          <div class="field">
+            <label for="login-password">Password</label>
+            <input id="login-password" name="password" type="password" placeholder="Enter account password" autocomplete="current-password" />
+            <p id="demo-hint" class="demo-hint hidden" role="status" aria-live="polite"></p>
+          </div>
+          <div id="login-error" class="stamp-alert alert-deny hidden" role="alert"></div>
+          <button id="login-submit" type="submit" class="btn btn-ink btn-block">Sign in →</button>
+        </form>
+        <div class="demo-block">
+          <div class="demo-block-head">
+            <span class="mono-label">Quick Demo Logins</span>
+            <span class="mono-tiny">FILLS EMAIL ONLY</span>
+          </div>
+          <div id="demo-grid" class="demo-grid"></div>
+          <p class="security-footnote"><strong>Security Notice:</strong> Automatic login is disabled. Password is strictly required.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <div id="app-view" class="app-shell hidden">
+    <header class="masthead">
+      <div class="masthead-top">
+        <div class="brand-lockup">
+          <svg viewBox="0 0 120 120" width="44" height="44" aria-hidden="true">
+            <circle cx="60" cy="60" r="55" fill="#fbf7ee" stroke="#122033" stroke-width="4" />
+            <circle cx="60" cy="60" r="44" fill="none" stroke="#1f4ed8" stroke-width="2" stroke-dasharray="4 4" />
+            <text x="60" y="69" text-anchor="middle" font-family="Fraunces, Georgia, serif" font-size="30" font-weight="800" fill="#122033">UMS</text>
+          </svg>
+          <div>
+            <div class="masthead-eyebrow">UNIVERSITY MANAGEMENT SYSTEM / REGISTRY</div>
+            <div class="masthead-title">Registrar's Ledger</div>
+          </div>
+        </div>
+        <div class="masthead-controls">
+          <span id="role-stamp" class="stamp stamp-cobalt">ROLE</span>
+          <div class="actor-meta">
+            <span id="user-name-label" class="actor-name"></span>
+            <span id="user-email-label" class="actor-email"></span>
+          </div>
+          <button id="header-export-btn" class="btn btn-outline btn-sm" type="button">Export CSV</button>
+          <button id="logout-btn" class="btn btn-vermilion-outline btn-sm" type="button">Logout</button>
+        </div>
+      </div>
+
+      <nav class="tab-rail" role="tablist" aria-label="Portal sections">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="dashboard" type="button"><span class="tab-idx">01</span> Registry</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="students" type="button"><span class="tab-idx">02</span> Students</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="master-data" type="button"><span class="tab-idx">03</span> Master Data</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="grades" type="button"><span class="tab-idx">04</span> Grades</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="rbac" type="button"><span class="tab-idx">05</span> RBAC Matrix</button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="audit" type="button"><span class="tab-idx">06</span> Audit Log</button>
+      </nav>
+
+      <div class="ticker-strip">
+        <span id="ticker-text">SQLITE · 300 MASTER RECORDS · RBAC ENFORCED · 0 UNAUTHORIZED BREACHES</span>
+        <span id="ticker-breach" class="ticker-pill ok">0 BREACHES</span>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div id="global-toast" class="stamp-alert hidden" role="status" aria-live="polite"></div>
+
+      <section id="tab-dashboard" class="tab-panel" role="tabpanel">
+        <div class="section-head">
+          <div><p class="section-index">01 / REGISTRY</p><h1 class="section-title">Executive Ledger Overview</h1></div>
+          <div class="section-actions">
+            <span id="breach-stamp-main" class="stamp stamp-emerald">0 UNAUTHORIZED BREACHES</span>
+            <button id="dash-refresh-btn" class="btn btn-outline btn-sm" type="button">Refresh</button>
+          </div>
+        </div>
+        <div id="kpi-strip" class="kpi-strip"></div>
+        <div class="asym-grid">
+          <article class="ledger-card">
+            <div class="card-head"><div><p class="mono-label">DISTRIBUTION</p><h2 class="card-title">Enrollment Overview</h2></div><span class="folio-tag">FIG. 1A</span></div>
+            <div id="dept-bars"></div>
+          </article>
+          <article class="ledger-card">
+            <div class="card-head"><div><p class="mono-label">COMPLIANCE</p><h2 class="card-title">Integrity Seal</h2></div><span class="folio-tag">FIG. 1B</span></div>
+            <div id="security-seal-box" class="seal-summary"></div>
+          </article>
+        </div>
+        <article class="ledger-card flush-table">
+          <div class="card-head padded">
+            <div><p class="mono-label">ACCESS CONTROL SNAPSHOT</p><h2 class="card-title">Active Role Permission Ledger</h2></div>
+            <span id="ledger-role-tag" class="stamp stamp-cobalt">ROLE</span>
+          </div>
+          <div id="dashboard-rbac-ledger" class="table-scroll"></div>
+        </article>
+      </section>
+
+      <section id="tab-students" class="tab-panel hidden" role="tabpanel">
+        <div class="section-head">
+          <div><p class="section-index">02 / STUDENTS</p><h1 class="section-title">Master Student Directory</h1></div>
+          <div class="section-actions">
+            <button id="students-export-btn" class="btn btn-outline btn-sm" type="button">Export CSV</button>
+            <button id="add-student-btn" class="btn btn-ink btn-sm" type="button">+ Add Student</button>
+          </div>
+        </div>
+        <div class="ledger-card flush-table">
+          <div class="toolbar">
+            <div class="search-wrap">
+              <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2" />
+                <path d="M16.5 16.5 L21 21" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <input id="stu-search" type="search" placeholder="Search roll number, name, or email..." />
+            </div>
+            <select id="stu-dept-filter" aria-label="Filter by department"><option value="">All Departments</option></select>
+            <button id="stu-apply-btn" class="btn btn-cobalt btn-sm" type="button">Apply</button>
+            <button id="stu-clear-btn" class="btn btn-outline btn-sm" type="button">Clear</button>
+          </div>
+          <div id="students-table-wrap" class="table-scroll sticky-wrap"></div>
+          <div class="pagination-bar">
+            <span id="sheet-counter" class="sheet-folio">SHEET 01 / 01</span>
+            <span id="students-range" class="mono-tiny muted"></span>
+            <div class="btn-group">
+              <button id="pg-prev" class="btn btn-outline btn-sm" type="button">← Prev</button>
+              <button id="pg-next" class="btn btn-outline btn-sm" type="button">Next →</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-master-data" class="tab-panel hidden" role="tabpanel">
+        <div class="section-head">
+          <div><p class="section-index">03 / MASTER DATA</p><h1 class="section-title">Departments &amp; Course Catalog</h1></div>
+          <span class="folio-tag">REFERENCE LEDGER</span>
+        </div>
+        <div id="departments-grid" class="dept-grid"></div>
+        <article class="ledger-card flush-table">
+          <div class="card-head padded">
+            <div><p class="mono-label">CURRICULUM INDEX</p><h2 class="card-title">Registered Courses</h2></div>
+            <span id="courses-count-tag" class="stamp stamp-ink">0 COURSES</span>
+          </div>
+          <div id="courses-table-wrap" class="table-scroll"></div>
+        </article>
+      </section>
+
+      <section id="tab-grades" class="tab-panel hidden" role="tabpanel">
+        <div class="section-head">
+          <div><p class="section-index">04 / GRADES</p><h1 class="section-title">Assessment &amp; Marks Ledger</h1></div>
+          <span class="stamp stamp-amber">0–100 SCALE</span>
+        </div>
+        <div class="ledger-card flush-table">
+          <div class="toolbar">
+            <input id="grade-stu-filter" type="text" placeholder="Filter Student / Roll No." />
+            <input id="grade-course-filter" type="text" placeholder="Filter Course Code" />
+            <button id="grade-apply-btn" class="btn btn-cobalt btn-sm" type="button">Filter</button>
+            <button id="grade-clear-btn" class="btn btn-outline btn-sm" type="button">Reset</button>
+          </div>
+          <div id="grades-table-wrap" class="table-scroll sticky-wrap"></div>
+        </div>
+      </section>
+
+      <section id="tab-rbac" class="tab-panel hidden" role="tabpanel">
+        <div class="section-head">
+          <div><p class="section-index">05 / RBAC MATRIX</p><h1 class="section-title">Role-Based Permissions Ledger</h1></div>
+          <div class="section-actions">
+            <span id="rbac-dirty-tag" class="stamp stamp-amber hidden">0 UNSAVED</span>
+            <button id="rbac-refresh-btn" class="btn btn-outline btn-sm" type="button">Reload</button>
+            <button id="rbac-save-btn" class="btn btn-ink btn-sm" type="button">Save Matrix</button>
+          </div>
+        </div>
+        <div class="editorial-note">
+          <span class="stamp stamp-vermilion">ADMIN ONLY</span>
+          <span>Toggle switches update permissions on the server upon Save Matrix. Non-Admin callers receive HTTP <code>403</code> and write a <code>DENY</code> entry to the audit log.</span>
+        </div>
+        <article class="ledger-card flush-table">
+          <div id="rbac-table-wrap" class="table-scroll"></div>
+        </article>
+      </section>
+
+      <section id="tab-audit" class="tab-panel hidden" role="tabpanel">
+        <div class="section-head">
+          <div><p class="section-index">06 / AUDIT LOG</p><h1 class="section-title">Security &amp; Decision Journal</h1></div>
+          <div class="section-actions">
+            <span id="audit-breach-stamp" class="stamp stamp-emerald">0 BREACHES</span>
+            <button id="audit-refresh-btn" class="btn btn-outline btn-sm" type="button">Refresh</button>
+          </div>
+        </div>
+        <div class="ledger-card flush-table">
+          <div class="toolbar">
+            <div id="audit-summary-pills" class="summary-pills"></div>
+            <div class="btn-group">
+              <select id="audit-decision-filter" aria-label="Filter by decision">
+                <option value="">All Decisions</option><option value="ALLOW">ALLOW</option><option value="DENY">DENY</option>
+              </select>
+              <select id="audit-role-filter" aria-label="Filter by role">
+                <option value="">All Roles</option><option value="Admin">Admin</option><option value="Faculty">Faculty</option><option value="Student">Student</option><option value="Guest">Guest</option><option value="unknown">unknown</option>
+              </select>
+            </div>
+          </div>
+          <div id="audit-table-wrap" class="table-scroll sticky-wrap"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div id="student-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="student-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div><p class="mono-label">FORM REG-S1</p><h2 id="student-modal-title" class="card-title">Add Student Record</h2></div>
+        <button id="stu-modal-close" class="btn btn-outline btn-sm" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <form id="student-form" class="ledger-form" novalidate>
+        <input id="stu-mode" type="hidden" value="create" />
+        <input id="stu-route-id" type="hidden" value="" />
+        <div class="field"><label for="f-stu-name">Full Name</label><input id="f-stu-name" type="text" placeholder="Aarav Mehta" required /></div>
+        <div class="form-row">
+          <div class="field"><label for="f-stu-email">University Email</label><input id="f-stu-email" type="email" placeholder="student@university.edu" required /></div>
+          <div class="field"><label for="f-stu-dept">Department Code</label><select id="f-stu-dept"></select></div>
+        </div>
+        <div class="form-row three">
+          <div class="field"><label for="f-stu-program">Program</label><input id="f-stu-program" type="text" placeholder="B.E. CSE" value="B.E. CSE" /></div>
+          <div class="field"><label for="f-stu-year">Year (1–5)</label><input id="f-stu-year" type="number" min="1" max="5" value="1" /></div>
+          <div class="field"><label for="f-stu-gpa">GPA (0–10)</label><input id="f-stu-gpa" type="number" min="0" max="10" step="0.01" value="8.00" /></div>
+        </div>
+        <div id="stu-modal-err" class="stamp-alert alert-deny hidden" role="alert"></div>
+        <div class="modal-foot">
+          <button id="stu-modal-cancel" class="btn btn-outline btn-sm" type="button">Cancel</button>
+          <button id="stu-modal-save" class="btn btn-ink btn-sm" type="submit">Commit Entry</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="grade-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="grade-modal-title">
+    <div class="modal-sheet modal-narrow">
+      <div class="modal-head">
+        <div><p class="mono-label">FORM REG-G1</p><h2 id="grade-modal-title" class="card-title">Update Marks</h2></div>
+        <button id="grade-modal-close" class="btn btn-outline btn-sm" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <form id="grade-form" class="ledger-form" novalidate>
+        <input id="g-stu-id" type="hidden" /><input id="g-course-code" type="hidden" /><input id="g-id" type="hidden" />
+        <div id="g-summary" class="dossier-line"></div>
+        <div class="field"><label for="g-score">Marks (0–100)</label><input id="g-score" type="number" min="0" max="100" step="0.1" required /></div>
+        <div id="grade-preview" style="margin:8px 0 14px"></div>
+        <div id="grade-modal-err" class="stamp-alert alert-deny hidden" role="alert"></div>
+        <div class="modal-foot">
+          <button id="grade-modal-cancel" class="btn btn-outline btn-sm" type="button">Cancel</button>
+          <button class="btn btn-ink btn-sm" type="submit">Save Marks</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="./js/data.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>University Management System &amp; Master Data Portal — Yadender Singh</title>
+<link rel="stylesheet" href="./css/style.css"/>
+</head>
+<body>
+<div id="loginView" class="login-wrap">
+  <div class="login-card">
+    <div class="brand">
+      <div class="logo">UMS</div>
+      <div>
+        <h1>University Management System</h1>
+        <p>Master Data Portal · RBAC · Yadender Singh</p>
+      </div>
+    </div>
+    <form id="loginForm">
+      <label>Email</label>
+      <input id="email" type="email" placeholder="admin@university.edu" required autocomplete="username"/>
+      <label>Password</label>
+      <input id="password" type="password" placeholder="••••••••" required autocomplete="current-password"/>
+      <button type="submit" class="btn-primary">Sign in</button>
+      <div id="loginError" class="error"></div>
+    </form>
+    <div class="demo-box">
+      <div class="demo-title">Quick Demo Logins</div>
+      <div class="demo-grid">
+        <button type="button" class="demo-btn" data-email="admin@university.edu" data-pass="Admin@2025">Admin</button>
+        <button type="button" class="demo-btn" data-email="faculty@university.edu" data-pass="Faculty@2025">Faculty</button>
+        <button type="button" class="demo-btn" data-email="student001@university.edu" data-pass="Student@2025">Student</button>
+        <button type="button" class="demo-btn" data-email="guest@university.edu" data-pass="Guest@2025">Guest</button>
+      </div>
+      <div class="demo-note" id="demoHint">300+ Master Records · PBKDF2 security · Server-side RBAC · Audit Log</div>
+    </div>
+  </div>
+</div>
+
+<div id="appView" class="app hidden">
+  <header class="topbar">
+    <div class="top-left">
+      <div class="logo small">UMS</div>
+      <div>
+        <div class="app-title">University Management System</div>
+        <div class="app-sub">Master Data Portal · RBAC</div>
+      </div>
+    </div>
+    <div class="top-right">
+      <span class="role-badge" id="roleBadge">—</span>
+      <span class="user-name" id="userName">—</span>
+      <button class="btn" id="exportBtn">⬇ Export CSV</button>
+      <button class="btn danger" id="logoutBtn">Logout</button>
+    </div>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="dashboard">Dashboard</button>
+    <button class="tab" data-tab="students">Students</button>
+    <button class="tab" data-tab="master">Master Data</button>
+    <button class="tab" data-tab="grades">Grades</button>
+    <button class="tab" data-tab="rbac">RBAC Matrix</button>
+    <button class="tab" data-tab="audit">Audit Log</button>
+  </nav>
+
+  <main class="content">
+    <section id="tab-dashboard" class="tab-panel active">
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-label">Master Students</div><div class="stat-value" id="statStudents">—</div></div>
+        <div class="stat-card"><div class="stat-label">Courses</div><div class="stat-value" id="statCourses">—</div></div>
+        <div class="stat-card"><div class="stat-label">Departments</div><div class="stat-value" id="statDepts">—</div></div>
+        <div class="stat-card"><div class="stat-label">Grade Records</div><div class="stat-value" id="statGrades">—</div></div>
+        <div class="stat-card good"><div class="stat-label">Unauthorized Breaches</div><div class="stat-value" id="statBreaches">0</div></div>
+      </div>
+      <div class="card">
+        <h2>RBAC Permission Matrix</h2>
+        <div id="dashboardMatrix" class="matrix-wrap"></div>
+      </div>
+    </section>
+
+    <section id="tab-students" class="tab-panel">
+      <div class="card">
+        <div class="row-between">
+          <h2>Master Data · Students (300+)</h2>
+          <div class="toolbar">
+            <input id="studentSearch" class="search" placeholder="Search name / email / roll / program..."/>
+            <button class="btn-primary" id="addStudentBtn">+ Add Student</button>
+          </div>
+        </div>
+        <div id="studentsTableWrap"></div>
+        <div class="pager">
+          <button class="btn" id="prevPage">◀ Prev</button>
+          <span id="pageInfo" class="muted"></span>
+          <button class="btn" id="nextPage">Next ▶</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-master" class="tab-panel">
+      <div class="card"><h2>Departments</h2><div id="deptsWrap"></div></div>
+      <div class="card"><h2>Courses</h2><div id="coursesWrap"></div></div>
+    </section>
+
+    <section id="tab-grades" class="tab-panel">
+      <div class="card"><h2>Grade Ledger</h2><div id="gradesWrap"></div></div>
+    </section>
+
+    <section id="tab-rbac" class="tab-panel">
+      <div class="card">
+        <h2>RBAC Permission Matrix (Admin editable)</h2>
+        <div id="rbacEditor"></div>
+        <button class="btn-primary" id="saveRbacBtn" style="margin-top:10px">Save Matrix</button>
+      </div>
+    </section>
+
+    <section id="tab-audit" class="tab-panel">
+      <div class="card"><h2>Security Audit Log</h2><div id="auditWrap"></div></div>
+    </section>
+  </main>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-card">
+    <div class="row-between">
+      <h2 id="modalTitle">Add Student</h2>
+      <button class="btn" id="modalClose">✕</button>
+    </div>
+    <form id="studentForm">
+      <input type="hidden" id="editStudentId"/>
+      <label>Full Name</label><input id="fName" required/>
+      <label>Email</label><input id="fEmail" type="email" required/>
+      <label>Department</label>
+      <select id="fDept">
+        <option value="CSE">CSE</option><option value="ECE">ECE</option>
+        <option value="MECH">MECH</option><option value="BBA">BBA</option><option value="DS">DS</option>
+      </select>
+      <label>Program</label><input id="fProgram" value="B.E. CSE" required/>
+      <label>Year (1-5)</label><input id="fYear" type="number" min="1" max="5" value="1" required/>
+      <label>GPA (0-10)</label><input id="fGpa" type="number" step="0.01" min="0" max="10" value="8.0" required/>
+      <button type="submit" class="btn-primary" style="margin-top:10px">Save Student</button>
+    </form>
+  </div>
+</div>
+
+<script type="module" src="./js/app.js"></script>
+</body>
+</html>
