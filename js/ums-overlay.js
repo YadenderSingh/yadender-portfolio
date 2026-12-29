@@ -36,7 +36,7 @@
     window.__yadenderOpenUmsProject = function () {
       document.body.classList.add("ums-crt-open");
       w.classList.add("visible");
-      iframe.src = window.__yadenderUmsBase || "http://127.0.0.1:8090/";
+      iframe.src = window.__yadenderUmsBase || (window.location.origin + "/ums/");
       if (window.__yadenderZoomToCRT) window.__yadenderZoomToCRT();
       const xp = document.getElementById("crt-xp-overlay");
       if (xp) xp.classList.remove("visible");
