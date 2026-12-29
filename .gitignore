@@ -4,3 +4,7 @@ __pycache__/
 *.pyc
 *.db
 node_modules/
+
+.ui_backup/
+projects/**/.ui_backup/
+projects/**/__pycache__/

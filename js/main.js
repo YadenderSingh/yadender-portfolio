@@ -142,6 +142,8 @@ initMusicPlayer(crtScreen);
 (function () {
   const _origSetChannel = crtScreen.setChannel.bind(crtScreen);
   crtScreen.setChannel = function (id, opts) {
+    const _bad = ['rbac','nlp','recsys','experience'];
+    if (_bad.includes(String(id || '').toLowerCase())) id = 'projects'; // YADENDER_CHANNEL_REDIRECT
     const res = _origSetChannel(id, opts);
     if (String(id || "").toLowerCase() === "music" && window.__yadenderMusic) {
       if (window.__yadenderOpenXpApp) window.__yadenderOpenXpApp("music");
